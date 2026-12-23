@@ -151,9 +151,7 @@ class _TuglieMapPageState extends State<TuglieMapPage> {
                 child: Padding(
                   padding: const EdgeInsets.all(24),
                   child: Text(
-                    id == null
-                        ? 'Seleziona un Comune per aprire la mappa.'
-                        : 'La mappa richiesta non corrisponde al Comune selezionato.',
+                    id == null ? 'Seleziona un Comune per aprire la mappa.' : 'La mappa richiesta non corrisponde al Comune selezionato.',
                   ),
                 ),
               )

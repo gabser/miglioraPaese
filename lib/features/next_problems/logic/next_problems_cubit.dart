@@ -1,4 +1,5 @@
 import 'package:fanta_comune/features/next_problems/domain/proposal_location.dart';
+
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -45,9 +46,8 @@ class NextProblemsCubit extends Cubit<NextProblemsState> {
     _loadVersion++;
     emit(
       NextProblemsState(
-        municipalityId: ProposalRouteContext.fromPreference(
-          value,
-        ).municipalityId,
+        municipalityId: ProposalRouteContext.fromPreference(value)
+            .municipalityId,
       ),
     );
     await load();

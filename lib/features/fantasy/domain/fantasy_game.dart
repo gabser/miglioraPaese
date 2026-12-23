@@ -1,5 +1,7 @@
 import 'dart:convert';
+
 import 'package:flutter/foundation.dart' show listEquals, mapEquals;
+
 import 'fantasy_models.dart';
 import 'fantasy_saved_state.dart';
 

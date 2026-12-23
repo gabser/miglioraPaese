@@ -137,9 +137,8 @@ class _CynicOnboardingPageState extends State<CynicOnboardingPage> {
                         header: true,
                         child: Text(
                           step.title,
-                          style: TypographyX.titleMedium(
-                            context,
-                          )?.copyWith(fontWeight: FontWeight.w800),
+                          style: TypographyX.titleMedium(context)
+                              ?.copyWith(fontWeight: FontWeight.w800),
                         ),
                       ),
                       const SizedBox(height: AppTokens.s8),

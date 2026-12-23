@@ -28,8 +28,7 @@ class ProposalSimilarityPanel extends StatelessWidget {
           child: Text(switch (controller.status) {
             SimilarityStatus.checking =>
               'Confronto delle proposte disponibili per questo Comune…',
-            SimilarityStatus.unavailable =>
-              'Il confronto non è disponibile. Puoi continuare senza perdere la bozza.',
+            SimilarityStatus.unavailable => 'Il confronto non è disponibile. Puoi continuare senza perdere la bozza.',
             _ =>
               controller.candidates.isEmpty
                   ? 'Non risultano proposte simili tra quelle disponibili. Potrebbero essercene altre che qui non puoi vedere.'

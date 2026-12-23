@@ -337,8 +337,7 @@ class SquadPage extends StatelessWidget {
             eyebrow:
                 '${manager.season.name} · Giornata ${manager.season.currentMatchday}/${manager.season.totalMatchdays}',
             title: 'La mia squadra',
-            subtitle:
-                'La formazione è la tua scelta di 5 titolari e un capitano. La squadra comprende anche 3 riserve.',
+            subtitle: 'La formazione è la tua scelta di 5 titolari e un capitano. La squadra comprende anche 3 riserve.',
             trailing: CreditPill(
               credits: manager.budgetRemaining,
               label: 'crediti rimasti',
@@ -423,8 +422,7 @@ class SquadPage extends StatelessWidget {
                                   content: Text(
                                     confirmed
                                         ? 'Formazione confermata per la giornata.'
-                                        : manager.persistenceError ??
-                                              'La giornata è bloccata. Non puoi confermare la formazione.',
+                                        : manager.persistenceError ?? 'La giornata è bloccata. Non puoi confermare la formazione.',
                                   ),
                                 ),
                               );
@@ -590,8 +588,7 @@ class MatchdayPage extends StatelessWidget {
                                       manager.setMotivation(card.id, text),
                                   maxLines: 2,
                                   decoration: const InputDecoration(
-                                    hintText:
-                                        'Quale segnale ti ha portato a questa previsione?',
+                                    hintText: 'Quale segnale ti ha portato a questa previsione?',
                                   ),
                                 ),
                             ],
@@ -701,8 +698,7 @@ class _MarketPageState extends State<MarketPage> {
             eyebrow:
                 '${manager.transfersRemaining} trasferimenti gratuiti rimasti',
             title: 'Mercato',
-            subtitle:
-                'Puoi cambiare 2 carte gratis per giornata. Ogni cambio successivo costa 4 punti. Il mercato chiude al blocco. Anche gli altri giocatori possono avere le stesse carte.',
+            subtitle: 'Puoi cambiare 2 carte gratis per giornata. Ogni cambio successivo costa 4 punti. Il mercato chiude al blocco. Anche gli altri giocatori possono avere le stesse carte.',
             trailing: CreditPill(
               credits: manager.budgetRemaining,
               label: 'crediti disponibili',
@@ -1071,8 +1067,7 @@ class _LeaguesPageState extends State<LeaguesPage> {
           const _PageHeader(
             eyebrow: 'Le tue classifiche',
             title: 'Leghe',
-            subtitle:
-                'Confronta i punti della squadra nella lega privata o del Comune. Nella demo sono esempi. Sono separati dai punti delle previsioni individuali e dai voti alle proposte.',
+            subtitle: 'Confronta i punti della squadra nella lega privata o del Comune. Nella demo sono esempi. Sono separati dai punti delle previsioni individuali e dai voti alle proposte.',
           ),
           const SizedBox(height: 16),
           const FcPanel(
@@ -1221,17 +1216,15 @@ class _PageHeader extends StatelessWidget {
           header: true,
           child: Text(
             title,
-            style: Theme.of(
-              context,
-            ).textTheme.headlineSmall?.copyWith(fontSize: 24),
+            style: Theme.of(context).textTheme.headlineSmall
+                ?.copyWith(fontSize: 24),
           ),
         ),
         const SizedBox(height: 8),
         Text(
           subtitle,
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
+          style: Theme.of(context).textTheme.bodyMedium
+              ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
         ),
       ],
     );

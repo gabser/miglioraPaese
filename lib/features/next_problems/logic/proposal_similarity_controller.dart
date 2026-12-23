@@ -117,9 +117,10 @@ class ProposalSimilarityController extends ChangeNotifier {
       'da',
       'per',
     };
-    return _normalize(
-      value,
-    ).split(' ').where((t) => t.runes.length > 1 && !stop.contains(t)).toSet();
+    return _normalize(value)
+        .split(' ')
+        .where((t) => t.runes.length > 1 && !stop.contains(t))
+        .toSet();
   }
 
   static List<SuggestedProblem> compare(

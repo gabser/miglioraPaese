@@ -45,9 +45,8 @@ class _RemoteLeaguesPageState extends State<RemoteLeaguesPage> {
       false;
   void accepted(String message) {
     if (mounted) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(message)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
     }
   }
 

@@ -11,6 +11,7 @@ import 'package:fanta_comune/features/game/data/game_repository.dart';
 import 'package:fanta_comune/features/game/data/mock_game_repository.dart';
 import 'package:fanta_comune/features/game/domain/problem.dart';
 import 'package:fanta_comune/features/game/presentation/play/play_page.dart';
+
 import '../../../helpers/test_app.dart';
 
 void main() {
@@ -195,9 +196,8 @@ Future<void> _pump(
         theme: AppTheme.light(),
         routerConfig: router,
         builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(
-            context,
-          ).copyWith(textScaler: TextScaler.linear(scale)),
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(scale)),
           child: child!,
         ),
       ),

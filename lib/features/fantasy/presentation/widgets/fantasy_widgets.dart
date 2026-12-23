@@ -113,10 +113,8 @@ class RoleBadge extends StatelessWidget {
             Flexible(
               child: Text(
                 role.label,
-                style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: color,
-                  fontWeight: FontWeight.w800,
-                ),
+                style: Theme.of(context).textTheme.labelMedium
+                    ?.copyWith(color: color, fontWeight: FontWeight.w800),
               ),
             ),
           ],
@@ -225,10 +223,8 @@ class SourceBadge extends StatelessWidget {
         Flexible(
           child: Text(
             status.label,
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              color: color,
-              fontWeight: FontWeight.w700,
-            ),
+            style: Theme.of(context).textTheme.labelMedium
+                ?.copyWith(color: color, fontWeight: FontWeight.w700),
           ),
         ),
       ],
@@ -241,8 +237,7 @@ class CaptainBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label:
-        'Capitano: i punti della carta sono moltiplicati per 1,5. Per esempio, 8 punti diventano 12. Anche la riflessione entra nel calcolo; il totale viene arrotondato.',
+    label: 'Capitano: i punti della carta sono moltiplicati per 1,5. Per esempio, 8 punti diventano 12. Anche la riflessione entra nel calcolo; il totale viene arrotondato.',
     excludeSemantics: true,
     child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
@@ -252,10 +247,8 @@ class CaptainBadge extends StatelessWidget {
       ),
       child: Text(
         'Capitano · punti ×1,5',
-        style: Theme.of(context).textTheme.labelMedium?.copyWith(
-          color: Colors.white,
-          fontWeight: FontWeight.w900,
-        ),
+        style: Theme.of(context).textTheme.labelMedium
+            ?.copyWith(color: Colors.white, fontWeight: FontWeight.w900),
       ),
     ),
   );
@@ -315,9 +308,8 @@ class FantasyCard extends StatelessWidget {
                   const SizedBox(height: 10),
                   Text(
                     card.title,
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w900,
-                    ),
+                    style: Theme.of(context).textTheme.titleMedium
+                        ?.copyWith(fontWeight: FontWeight.w900),
                   ),
                   const SizedBox(height: 3),
                   Text(
@@ -377,21 +369,18 @@ class FantasyCard extends StatelessWidget {
                         TextSpan(
                           children: [
                             TextSpan(
-                              text:
-                                  'Il capitano moltiplica per 1,5 i punti della carta: 8 ',
+                              text: 'Il capitano moltiplica per 1,5 i punti della carta: 8 ',
                             ),
                             WidgetSpan(
                               alignment: PlaceholderAlignment.middle,
                               child: Icon(Icons.arrow_forward, size: 17),
                             ),
                             TextSpan(
-                              text:
-                                  ' 12 punti. Anche la riflessione entra nel calcolo; il totale viene arrotondato.',
+                              text: ' 12 punti. Anche la riflessione entra nel calcolo; il totale viene arrotondato.',
                             ),
                           ],
                         ),
-                        semanticsLabel:
-                            'Il capitano moltiplica per 1,5 i punti della carta: 8 punti diventano 12 punti. Anche la riflessione entra nel calcolo; il totale viene arrotondato.',
+                        semanticsLabel: 'Il capitano moltiplica per 1,5 i punti della carta: 8 punti diventano 12 punti. Anche la riflessione entra nel calcolo; il totale viene arrotondato.',
                       ),
                     ),
                   if (footer != null) ...[
@@ -806,9 +795,8 @@ class MatchdayProgress extends StatelessWidget {
               children: [
                 Text(
                   '$completed/$total previsioni inserite',
-                  style: Theme.of(
-                    context,
-                  ).textTheme.titleMedium?.copyWith(color: Colors.white),
+                  style: Theme.of(context).textTheme.titleMedium
+                      ?.copyWith(color: Colors.white),
                 ),
                 Text(time, style: const TextStyle(color: Colors.white70)),
               ],
@@ -871,9 +859,8 @@ class ScoreReveal extends StatelessWidget {
           if (personal)
             Text(
               '${score.total} punti · punti congelati ${score.frozenTotal}, bonus riflessione ${score.reflectionBonus}${score.captainMultiplier > 1 ? ', capitano ×1,5' : ''}',
-              style: Theme.of(
-                context,
-              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w900),
+              style: Theme.of(context).textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w900),
             ),
           if (personal)
             Text(
@@ -1000,9 +987,8 @@ class CommunityScore extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             '$value/100',
-            style: Theme.of(
-              context,
-            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900),
+            style: Theme.of(context).textTheme.titleLarge
+                ?.copyWith(fontWeight: FontWeight.w900),
           ),
           const SizedBox(height: 8),
           const Text(

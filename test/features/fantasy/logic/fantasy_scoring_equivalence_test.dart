@@ -5,9 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fanta_comune/features/fantasy/domain/fantasy_models.dart';
 
 void main() {
-  final fixtures =
-      jsonDecode(File('test/fixtures/fantasy_scoring.json').readAsStringSync())
-          as List;
+  final fixtures = jsonDecode(
+    File('test/fixtures/fantasy_scoring.json').readAsStringSync(),
+  ) as List;
   for (final fixture in fixtures) {
     final input = fixture['input'] as Map;
     final expected = fixture['expected'] as Map;

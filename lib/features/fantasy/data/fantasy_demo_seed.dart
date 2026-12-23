@@ -237,8 +237,7 @@ class FantasyDemoSeed {
         sourceLabel: '${card.sourceLabel} · esito simulato',
         sourceDate: matchday.observationEndsAt,
         sourceStatus: card.sourceStatus,
-        explanation:
-            'Esito di esempio nel periodo indicato. Non descrive una condizione reale verificata.',
+        explanation: 'Esito di esempio nel periodo indicato. Non descrive una condizione reale verificata.',
       ),
     ),
   ];

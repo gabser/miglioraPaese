@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:fanta_comune/core/config/app_config.dart';
 import 'package:fanta_comune/core/models/municipality_catalog.dart';
 

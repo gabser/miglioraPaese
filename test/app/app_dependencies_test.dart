@@ -19,9 +19,8 @@ void main() {
     );
     expect(AppConfig.fromValues().gameDataSource, GameDataSource.mock);
     expect(
-      AppConfig.fromValues(
-        nextProblemsDataSource: 'API',
-      ).nextProblemsDataSource,
+      AppConfig.fromValues(nextProblemsDataSource: 'API')
+          .nextProblemsDataSource,
       NextProblemsDataSource.api,
     );
     expect(
@@ -41,9 +40,8 @@ void main() {
       throwsArgumentError,
     );
     expect(
-      AppConfig.fromValues(
-        pilotMunicipalityId: 'comune:Castel Bolognese',
-      ).pilotMunicipalityId,
+      AppConfig.fromValues(pilotMunicipalityId: 'comune:Castel Bolognese')
+          .pilotMunicipalityId,
       'castel-bolognese',
     );
     expect(

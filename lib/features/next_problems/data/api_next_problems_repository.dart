@@ -104,8 +104,7 @@ class ApiNextProblemsRepository
         (payload['capabilities'] as Map)['proposalSubmission'] != 1) {
       throw ApiException.configuration(
         code: 'proposal_capabilities_missing',
-        message:
-            'Il servizio non supporta il recupero degli invii. Non puoi inviare da questa pagina.',
+        message: 'Il servizio non supporta il recupero degli invii. Non puoi inviare da questa pagina.',
       );
     }
     _expected(payload, expectedScope);

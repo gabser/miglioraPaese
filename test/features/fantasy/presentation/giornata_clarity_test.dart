@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +11,7 @@ import 'package:fanta_comune/features/fantasy/logic/fantasy_manager.dart';
 import 'package:fanta_comune/features/fantasy/domain/fantasy_models.dart'
     hide FantasyCard;
 import 'package:fanta_comune/features/fantasy/presentation/widgets/fantasy_widgets.dart';
+
 import '../fantasy_test_support.dart';
 import '../../../helpers/test_app.dart';
 import '../../../copy_responsive_test.dart' show captureCopy;
@@ -44,9 +46,9 @@ void main() {
     ]) {
       final loader = FontLoader(family);
       loader.addFont(
-        File(
-          '$directory/$name',
-        ).readAsBytes().then((b) => ByteData.sublistView(b)),
+        File('$directory/$name')
+            .readAsBytes()
+            .then((b) => ByteData.sublistView(b)),
       );
       await loader.load();
     }

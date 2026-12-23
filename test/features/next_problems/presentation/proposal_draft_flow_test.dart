@@ -1,8 +1,12 @@
 import '../../../helpers/submission_test_provider.dart';
+
 import 'package:fanta_comune/features/game/data/game_repository.dart';
 import 'package:fanta_comune/features/next_problems/domain/vote_choice.dart';
+
 import '../../../helpers/proposal_form_actions.dart';
+
 import 'dart:async';
+
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -25,6 +29,7 @@ import 'package:fanta_comune/features/next_problems/domain/proposal_location.dar
 import 'package:fanta_comune/features/next_problems/domain/proposal_scope.dart';
 import 'package:fanta_comune/features/next_problems/domain/suggested_problem.dart';
 import 'package:fanta_comune/features/next_problems/presentation/suggest_problem_page.dart';
+
 import '../../../helpers/test_app.dart';
 
 final title = find.byKey(const ValueKey('proposal-title'));
@@ -571,12 +576,11 @@ class RecordingRepository extends MockNextProblemsRepository {
 }
 
 Future<SuggestedProblem> accepted() =>
-    MockNextProblemsRepository(
-      currentUserId: 'user:test',
-    ).submitSuggestedProblem(
-      municipalityId: 'comune:Bologna',
-      title: 'Titolo inviato',
-      description: 'I rami coprono il passaggio.',
-      location: const ProposalLocation.municipality(),
-      category: ProblemKey.green,
-    );
+    MockNextProblemsRepository(currentUserId: 'user:test')
+        .submitSuggestedProblem(
+          municipalityId: 'comune:Bologna',
+          title: 'Titolo inviato',
+          description: 'I rami coprono il passaggio.',
+          location: const ProposalLocation.municipality(),
+          category: ProblemKey.green,
+        );

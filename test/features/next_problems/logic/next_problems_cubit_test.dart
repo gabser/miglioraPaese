@@ -1,4 +1,5 @@
 import 'package:fanta_comune/features/next_problems/domain/proposal_location.dart';
+
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -290,14 +291,11 @@ void main() {
             onList: ({required municipalityId, query, status}) async => [
               _problem(title: municipalityId),
             ],
-            onVote:
-                ({
-                  required municipalityId,
-                  required problemId,
-                  required vote,
-                }) => municipalityId == 'bologna'
-                ? oldVote.future
-                : newVote.future,
+            onVote: ({
+              required municipalityId,
+              required problemId,
+              required vote,
+            }) => municipalityId == 'bologna' ? oldVote.future : newVote.future,
           ),
         );
         await cubit.load();
@@ -410,27 +408,24 @@ SuggestedProblem _problem({
   );
 }
 
-typedef _ListHandler =
-    Future<List<SuggestedProblem>> Function({
-      required String municipalityId,
-      String? query,
-      SuggestedProblemStatus? status,
-    });
+typedef _ListHandler = Future<List<SuggestedProblem>> Function({
+  required String municipalityId,
+  String? query,
+  SuggestedProblemStatus? status,
+});
 
-typedef _SubmitHandler =
-    Future<SuggestedProblem> Function({
-      required String municipalityId,
-      required String title,
-      required String description,
-      required ProblemKey category,
-    });
+typedef _SubmitHandler = Future<SuggestedProblem> Function({
+  required String municipalityId,
+  required String title,
+  required String description,
+  required ProblemKey category,
+});
 
-typedef _VoteHandler =
-    Future<SuggestedProblem> Function({
-      required String municipalityId,
-      required String problemId,
-      required VoteChoice vote,
-    });
+typedef _VoteHandler = Future<SuggestedProblem> Function({
+  required String municipalityId,
+  required String problemId,
+  required VoteChoice vote,
+});
 
 class _FakeNextProblemsRepository implements NextProblemsRepository {
   @override

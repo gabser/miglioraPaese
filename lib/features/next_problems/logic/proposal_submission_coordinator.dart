@@ -128,8 +128,7 @@ class ProposalSubmissionCoordinator extends ChangeNotifier {
     } catch (_) {
       return const SubmissionView(
         SubmissionStatus.storageFailed,
-        message:
-            'Lo storico locale non è leggibile. Non inviare di nuovo prima di averlo recuperato o azzerato.',
+        message: 'Lo storico locale non è leggibile. Non inviare di nuovo prima di averlo recuperato o azzerato.',
       );
     }
   }
@@ -358,8 +357,7 @@ class ProposalSubmissionCoordinator extends ChangeNotifier {
       final result = SubmissionView(
         SubmissionStatus.receiptUnsaved,
         intent: accepted,
-        message:
-            'Il servizio ha ricevuto la proposta, ma la ricevuta non è salvata su questo dispositivo. Riprova il salvataggio senza inviare di nuovo.',
+        message: 'Il servizio ha ricevuto la proposta, ma la ricevuta non è salvata su questo dispositivo. Riprova il salvataggio senza inviare di nuovo.',
       );
       _publish(intent.scope, result);
       return result;
@@ -475,8 +473,7 @@ class ProposalSubmissionCoordinator extends ChangeNotifier {
             view.intent!.submissionScope,
           );
         } catch (_) {
-          warning =
-              'Verifica abbandonata. Non riesco a recuperare la sessione: riprova la verifica del servizio prima di un nuovo invio.';
+          warning = 'Verifica abbandonata. Non riesco a recuperare la sessione: riprova la verifica del servizio prima di un nuovo invio.';
           // Abandonment remains recorded; no automatic POST or token replacement.
         }
       }
@@ -494,8 +491,7 @@ class ProposalSubmissionCoordinator extends ChangeNotifier {
       final result = SubmissionView(
         view.status,
         intent: view.intent,
-        message:
-            'La scelta di abbandonare non è stata salvata. L’invio resta da verificare.',
+        message: 'La scelta di abbandonare non è stata salvata. L’invio resta da verificare.',
       );
       if (_valid(scope, epoch)) _publish(scope, result);
       return result;

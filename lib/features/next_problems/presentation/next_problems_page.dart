@@ -833,9 +833,8 @@ class _CategoryChip extends StatelessWidget {
       ),
       child: Text(
         AppIcons.labelForProblemKey(category),
-        style: Theme.of(
-          context,
-        ).textTheme.labelSmall?.copyWith(color: colorScheme.onSurfaceVariant),
+        style: Theme.of(context).textTheme.labelSmall
+            ?.copyWith(color: colorScheme.onSurfaceVariant),
       ),
     );
   }
@@ -875,9 +874,8 @@ class _StatusPill extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: Theme.of(
-          context,
-        ).textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w700),
+        style: Theme.of(context).textTheme.labelSmall
+            ?.copyWith(fontWeight: FontWeight.w700),
       ),
     );
   }

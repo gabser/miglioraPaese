@@ -9,6 +9,7 @@ import 'package:fanta_comune/features/game/data/game_repository.dart';
 import 'package:fanta_comune/features/game/data/mock_game_repository.dart';
 import 'package:fanta_comune/features/home/presentation/home_page.dart';
 import 'package:fanta_comune/features/next_problems/data/mock_next_problems_repository.dart';
+
 import '../../../helpers/test_app.dart';
 
 void main() {
@@ -90,9 +91,8 @@ Future<void> _pumpHome(
         theme: AppTheme.light(),
         home: const Scaffold(body: HomePage()),
         builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(
-            context,
-          ).copyWith(textScaler: TextScaler.linear(scale)),
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(scale)),
           child: child!,
         ),
       ),

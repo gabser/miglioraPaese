@@ -10,14 +10,14 @@ import 'package:fanta_comune/features/game/data/mock_game_repository.dart';
 import 'package:fanta_comune/features/game/domain/problem.dart';
 import 'package:fanta_comune/features/game/domain/problem_status.dart';
 import 'package:fanta_comune/features/game/presentation/board/board_page.dart';
+
 import '../../../helpers/test_app.dart';
 
 final _problems = [
   Problem(
     id: 'green',
     key: ProblemKey.green,
-    title:
-        'Alberi con rami che coprono il percorso pedonale e rendono difficile il passaggio',
+    title: 'Alberi con rami che coprono il percorso pedonale e rendono difficile il passaggio',
     zoneName: 'Parco con un nome molto lungo vicino alla scuola',
     status: ProblemStatus.improving,
     trendPercent: 10,
@@ -154,9 +154,8 @@ Future<void> _pump(
         theme: AppTheme.light(),
         routerConfig: router,
         builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(
-            context,
-          ).copyWith(textScaler: TextScaler.linear(scale)),
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(scale)),
           child: child!,
         ),
       ),

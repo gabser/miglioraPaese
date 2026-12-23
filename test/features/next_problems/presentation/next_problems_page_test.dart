@@ -1,5 +1,7 @@
 import 'package:fanta_comune/features/next_problems/domain/proposal_location.dart';
+
 import 'dart:ui' show Tristate;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -206,9 +208,8 @@ Future<void> _pumpList(
         theme: AppTheme.light(),
         home: const NextProblemsPage(),
         builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(
-            context,
-          ).copyWith(textScaler: TextScaler.linear(scale)),
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(scale)),
           child: child!,
         ),
       ),

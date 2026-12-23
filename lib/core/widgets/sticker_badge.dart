@@ -85,10 +85,8 @@ class _StickerBadgeState extends State<StickerBadge>
         ),
         child: Text(
           widget.label,
-          style: Theme.of(context).textTheme.labelMedium?.copyWith(
-            color: foreground,
-            fontWeight: FontWeight.w800,
-          ),
+          style: Theme.of(context).textTheme.labelMedium
+              ?.copyWith(color: foreground, fontWeight: FontWeight.w800),
         ),
       ),
     );

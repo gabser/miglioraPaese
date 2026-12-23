@@ -40,8 +40,7 @@ class HowItWorksPage extends StatelessWidget {
                           _StepCard(stepNumber: 1, title: 'Scegli il Comune'),
                           _StepCard(
                             stepNumber: 2,
-                            title:
-                                'Scegli una carta: migliora, resta stabile o peggiora?',
+                            title: 'Scegli una carta: migliora, resta stabile o peggiora?',
                           ),
                           _StepCard(
                             stepNumber: 3,

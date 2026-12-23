@@ -7,6 +7,7 @@ import 'package:fanta_comune/features/fantasy/data/fantasy_repository.dart';
 import 'package:fanta_comune/features/fantasy/data/local_fantasy_repository.dart';
 import 'package:fanta_comune/features/fantasy/domain/fantasy_models.dart';
 import 'package:fanta_comune/features/fantasy/logic/fantasy_manager.dart';
+
 import '../fantasy_test_support.dart';
 
 void main() {
@@ -15,62 +16,56 @@ void main() {
     return ControlledPrefs(await SharedPreferences.getInstance());
   }
 
-  test(
-    'failed command never publishes a confirmation and explicit retry accepts it',
-    () async {
-      final storage = await prefs();
-      final manager = FantasyManager(
-        storage,
-        now: () => epoch,
-        observeTime: false,
-      );
-      addTearDown(manager.dispose);
-      await manager.settled;
-      storage.fail = true;
-      expect(await manager.confirmLineup(), isFalse);
-      expect(manager.confirmed, isFalse);
-      expect(jsonDecode(storage.fantasyStateJson!)['confirmed'], isFalse);
-      expect(manager.persistenceError, contains('non è stata confermata'));
-      storage.fail = false;
-      await manager.retrySave();
-      expect(manager.confirmed, isTrue);
-      expect(manager.persistenceError, isNull);
-    },
-  );
+  test('failed command never publishes a confirmation and explicit retry accepts it', () async {
+    final storage = await prefs();
+    final manager = FantasyManager(
+      storage,
+      now: () => epoch,
+      observeTime: false,
+    );
+    addTearDown(manager.dispose);
+    await manager.settled;
+    storage.fail = true;
+    expect(await manager.confirmLineup(), isFalse);
+    expect(manager.confirmed, isFalse);
+    expect(jsonDecode(storage.fantasyStateJson!)['confirmed'], isFalse);
+    expect(manager.persistenceError, contains('non è stata confermata'));
+    storage.fail = false;
+    await manager.retrySave();
+    expect(manager.confirmed, isTrue);
+    expect(manager.persistenceError, isNull);
+  });
 
-  test(
-    'a pending transfer leaves accepted roster unchanged and blocks double submit',
-    () async {
-      final storage = await prefs();
-      final manager = FantasyManager(
-        storage,
-        now: () => epoch,
-        observeTime: false,
-      );
-      addTearDown(manager.dispose);
-      await manager.settled;
-      storage.gate = Completer<void>();
-      final first = manager.transfer(
-        outgoingId: 'parco-nord',
-        incomingId: 'fontanelle-ovest',
-      );
-      await Future<void>.delayed(Duration.zero);
-      expect(manager.busy, isTrue);
-      expect(manager.squadIds, contains('parco-nord'));
-      expect(manager.transfers, isEmpty);
-      final duplicate = await manager.transfer(
-        outgoingId: 'parco-nord',
-        incomingId: 'fontanelle-ovest',
-      );
-      expect(duplicate, contains('in corso'));
-      storage.gate!.complete();
-      expect(await first, isNull);
-      await manager.settled;
-      expect(manager.transfers, hasLength(1));
-      expect(manager.squadIds, contains('fontanelle-ovest'));
-      expect(manager.busy, isFalse);
-    },
-  );
+  test('a pending transfer leaves accepted roster unchanged and blocks double submit', () async {
+    final storage = await prefs();
+    final manager = FantasyManager(
+      storage,
+      now: () => epoch,
+      observeTime: false,
+    );
+    addTearDown(manager.dispose);
+    await manager.settled;
+    storage.gate = Completer<void>();
+    final first = manager.transfer(
+      outgoingId: 'parco-nord',
+      incomingId: 'fontanelle-ovest',
+    );
+    await Future<void>.delayed(Duration.zero);
+    expect(manager.busy, isTrue);
+    expect(manager.squadIds, contains('parco-nord'));
+    expect(manager.transfers, isEmpty);
+    final duplicate = await manager.transfer(
+      outgoingId: 'parco-nord',
+      incomingId: 'fontanelle-ovest',
+    );
+    expect(duplicate, contains('in corso'));
+    storage.gate!.complete();
+    expect(await first, isNull);
+    await manager.settled;
+    expect(manager.transfers, hasLength(1));
+    expect(manager.squadIds, contains('fontanelle-ovest'));
+    expect(manager.busy, isFalse);
+  });
 
   test(
     'loading failure is visible, has no fabricated data and supports retry',

@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'dart:convert';
+
 import 'package:fanta_comune/core/network/api_exception.dart';
 import 'package:fanta_comune/features/next_problems/domain/proposal_submission_intent.dart';
 import 'package:flutter/foundation.dart';
@@ -367,9 +368,10 @@ class CivicLoopStore {
   }
 
   List<Problem> promotedProblems(String municipalityId) {
-    return confirmedThemes(
-      municipalityId,
-    ).take(3).map(_toTurnProblem).toList(growable: false);
+    return confirmedThemes(municipalityId)
+        .take(3)
+        .map(_toTurnProblem)
+        .toList(growable: false);
   }
 
   Problem? problemByCardId(String problemId) {
@@ -442,8 +444,7 @@ class CivicLoopStore {
     return PromotionRule(
       threshold: promotionThreshold,
       scopeLabel: '$municipalityName · $categoryName',
-      reason:
-          'Nella demo di questo Comune basta 1 voto netto a favore: voti a favore meno voti contrari. Raggiunta la soglia, la proposta entra nella lista del gioco delle previsioni.',
+      reason: 'Nella demo di questo Comune basta 1 voto netto a favore: voti a favore meno voti contrari. Raggiunta la soglia, la proposta entra nella lista del gioco delle previsioni.',
     );
   }
 

@@ -1,10 +1,12 @@
 import 'dart:async';
 import 'dart:convert';
+
 import 'package:fanta_comune/core/preferences/app_prefs.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:fanta_comune/features/fantasy/domain/fantasy_models.dart';
 import 'package:fanta_comune/features/fantasy/logic/fantasy_manager.dart';
+
 import '../fantasy_test_support.dart';
 
 void main() {
@@ -137,27 +139,24 @@ void main() {
     },
   );
 
-  test(
-    'published outcome itself remains stable after provider data changes on restart',
-    () async {
-      final h = await createHarness();
-      await h.manager.confirmLineup();
-      await h.at(day.observationEndsAt);
-      await h.manager.settled;
-      final restored = FantasyManager(
-        h.prefs,
-        now: () => h.time,
-        observeTime: false,
-        initialOutcomes: [result(observed: CivicTrend.improves)],
-      );
-      addTearDown(restored.dispose);
-      expect(restored.outcomes.single.observed, CivicTrend.stable);
-      expect(
-        restored.scoreFor(result()).total,
-        h.manager.scoreFor(result()).total,
-      );
-    },
-  );
+  test('published outcome itself remains stable after provider data changes on restart', () async {
+    final h = await createHarness();
+    await h.manager.confirmLineup();
+    await h.at(day.observationEndsAt);
+    await h.manager.settled;
+    final restored = FantasyManager(
+      h.prefs,
+      now: () => h.time,
+      observeTime: false,
+      initialOutcomes: [result(observed: CivicTrend.improves)],
+    );
+    addTearDown(restored.dispose);
+    expect(restored.outcomes.single.observed, CivicTrend.stable);
+    expect(
+      restored.scoreFor(result()).total,
+      h.manager.scoreFor(result()).total,
+    );
+  });
 
   test(
     'privacy reset drains queued writes and blocks edits until data is cleared',
@@ -258,45 +257,39 @@ void main() {
     });
   }
 
-  test(
-    'lock is recovered after offline restart and remains closed if clock rolls back',
-    () async {
-      final h = await createHarness();
-      await h.manager.setPrediction('buche-centro', CivicTrend.stable);
-      await h.manager.confirmLineup();
-      h.time = day.locksAt;
-      final restored = await h.reload();
-      expect(restored.snapshotFor(day.id)!.eligible, isTrue);
-      expect(
-        restored.snapshotFor(day.id)!.predictions['buche-centro'],
-        CivicTrend.stable,
-      );
-      h.time = epoch;
-      await restored.setPrediction('buche-centro', CivicTrend.worsens);
-      expect(restored.isLocked, isTrue);
-      expect(restored.predictions['buche-centro'], CivicTrend.stable);
-    },
-  );
+  test('lock is recovered after offline restart and remains closed if clock rolls back', () async {
+    final h = await createHarness();
+    await h.manager.setPrediction('buche-centro', CivicTrend.stable);
+    await h.manager.confirmLineup();
+    h.time = day.locksAt;
+    final restored = await h.reload();
+    expect(restored.snapshotFor(day.id)!.eligible, isTrue);
+    expect(
+      restored.snapshotFor(day.id)!.predictions['buche-centro'],
+      CivicTrend.stable,
+    );
+    h.time = epoch;
+    await restored.setPrediction('buche-centro', CivicTrend.worsens);
+    expect(restored.isLocked, isTrue);
+    expect(restored.predictions['buche-centro'], CivicTrend.stable);
+  });
 
-  test(
-    'published score and prediction are immutable across a new matchday and restart',
-    () async {
-      final h = await createHarness();
-      await h.manager.setPrediction('buche-centro', CivicTrend.improves);
-      await h.manager.confirmLineup();
-      await h.at(day.observationEndsAt);
-      final total = h.manager.scoreFor(result()).total;
-      expect(total, 5); // (stable 1 + adjacent prediction 2) * 1.5, rounded.
-      expect(await h.manager.startNextMatchday(nextDay), isTrue);
-      await h.manager.setPrediction('buche-centro', CivicTrend.stable);
-      await h.manager.setCaptain('bus-stazione');
-      expect(h.manager.scoreFor(result()).total, total);
-      expect(h.manager.predictionFor(result()), CivicTrend.improves);
-      final restored = await h.reload();
-      expect(restored.scoreFor(result()).total, total);
-      expect(restored.predictionFor(result()), CivicTrend.improves);
-    },
-  );
+  test('published score and prediction are immutable across a new matchday and restart', () async {
+    final h = await createHarness();
+    await h.manager.setPrediction('buche-centro', CivicTrend.improves);
+    await h.manager.confirmLineup();
+    await h.at(day.observationEndsAt);
+    final total = h.manager.scoreFor(result()).total;
+    expect(total, 5); // (stable 1 + adjacent prediction 2) * 1.5, rounded.
+    expect(await h.manager.startNextMatchday(nextDay), isTrue);
+    await h.manager.setPrediction('buche-centro', CivicTrend.stable);
+    await h.manager.setCaptain('bus-stazione');
+    expect(h.manager.scoreFor(result()).total, total);
+    expect(h.manager.predictionFor(result()), CivicTrend.improves);
+    final restored = await h.reload();
+    expect(restored.scoreFor(result()).total, total);
+    expect(restored.predictionFor(result()), CivicTrend.improves);
+  });
 
   test(
     'unconfirmed or invalid formation receives zero including reflection',
@@ -326,60 +319,57 @@ void main() {
     },
   );
 
-  test(
-    'reflection starts at zero, is only accepted after reveal and is idempotent',
-    () async {
-      final h = await createHarness();
-      await h.manager.setPrediction('buche-centro', CivicTrend.stable);
-      await h.manager.confirmLineup();
-      expect(
-        await h.manager.submitReflection(
-          result(),
-          ReflectionAnswer.externalConditions,
-        ),
-        isFalse,
-      );
-      await h.at(day.locksAt);
-      expect(
-        await h.manager.submitReflection(
-          result(),
-          ReflectionAnswer.externalConditions,
-        ),
-        isFalse,
-      );
-      await h.at(day.observationEndsAt);
-      expect(h.manager.scoreFor(result()).reflectionPoints, 0);
-      expect(h.manager.scoreFor(result()).total, 8);
-      expect(
-        await h.manager.submitReflection(
-          result(),
-          ReflectionAnswer.externalConditions,
-        ),
-        isTrue,
-      );
-      expect(h.manager.scoreFor(result()).total, 9);
-      expect(
-        await h.manager.submitReflection(
-          result(),
-          ReflectionAnswer.insufficientInformation,
-        ),
-        isFalse,
-      );
-      final restored = await h.reload();
-      expect(restored.scoreFor(result()).total, 9);
-      expect(
-        restored.reflectionFor(result()),
+  test('reflection starts at zero, is only accepted after reveal and is idempotent', () async {
+    final h = await createHarness();
+    await h.manager.setPrediction('buche-centro', CivicTrend.stable);
+    await h.manager.confirmLineup();
+    expect(
+      await h.manager.submitReflection(
+        result(),
         ReflectionAnswer.externalConditions,
-      );
-      expect(
-        await restored.submitReflection(
-          result(),
-          ReflectionAnswer.externalConditions,
-        ),
-        isFalse,
-      );
-    },
-  );
+      ),
+      isFalse,
+    );
+    await h.at(day.locksAt);
+    expect(
+      await h.manager.submitReflection(
+        result(),
+        ReflectionAnswer.externalConditions,
+      ),
+      isFalse,
+    );
+    await h.at(day.observationEndsAt);
+    expect(h.manager.scoreFor(result()).reflectionPoints, 0);
+    expect(h.manager.scoreFor(result()).total, 8);
+    expect(
+      await h.manager.submitReflection(
+        result(),
+        ReflectionAnswer.externalConditions,
+      ),
+      isTrue,
+    );
+    expect(h.manager.scoreFor(result()).total, 9);
+    expect(
+      await h.manager.submitReflection(
+        result(),
+        ReflectionAnswer.insufficientInformation,
+      ),
+      isFalse,
+    );
+    final restored = await h.reload();
+    expect(restored.scoreFor(result()).total, 9);
+    expect(
+      restored.reflectionFor(result()),
+      ReflectionAnswer.externalConditions,
+    );
+    expect(
+      await restored.submitReflection(
+        result(),
+        ReflectionAnswer.externalConditions,
+      ),
+      isFalse,
+    );
+  });
 
   test(
     'unverified, reserve and historical demo outcomes award no personal points',
@@ -480,64 +470,58 @@ void main() {
     },
   );
 
-  test(
-    'explicitly unavailable and over-budget cards are refused; pending source is allowed',
-    () async {
-      final h = await createHarness();
-      FantasyCard custom(
-        String id, {
-        int price = 7,
-        CardAvailability availability = CardAvailability.available,
-      }) => FantasyCard(
-        id: id,
-        title: id,
-        zone: 'Demo',
-        role: FantasyRole.environment,
-        price: price,
-        form: const [CivicTrend.stable],
-        observationWindow: '7 giorni',
-        sourceStatus: FantasySourceStatus.pending,
-        sourceLabel: 'Demo',
-        sourceUpdatedAt: epoch,
-        popularity: 0,
-        illustrationKey: 'park',
-        availability: availability,
-      );
-      final manager = FantasyManager(
-        h.prefs,
-        now: () => h.time,
-        initialMatchday: day,
-        initialCards: [
-          ...h.manager.cards,
-          custom('unavailable', availability: CardAvailability.unavailable),
-          custom('expensive', price: 100),
-          custom('pending'),
-        ],
-        observeTime: false,
-      );
-      addTearDown(manager.dispose);
-      await manager.settled;
-      expect(
-        await manager.transfer(
-          outgoingId: 'parco-nord',
-          incomingId: 'unavailable',
-        ),
-        contains('non disponibile'),
-      );
-      expect(
-        await manager.transfer(
-          outgoingId: 'parco-nord',
-          incomingId: 'expensive',
-        ),
-        contains('insufficienti'),
-      );
-      expect(
-        await manager.transfer(outgoingId: 'parco-nord', incomingId: 'pending'),
-        isNull,
-      );
-      expect(manager.transfers, hasLength(1));
-    },
-  );
+  test('explicitly unavailable and over-budget cards are refused; pending source is allowed', () async {
+    final h = await createHarness();
+    FantasyCard custom(
+      String id, {
+      int price = 7,
+      CardAvailability availability = CardAvailability.available,
+    }) => FantasyCard(
+      id: id,
+      title: id,
+      zone: 'Demo',
+      role: FantasyRole.environment,
+      price: price,
+      form: const [CivicTrend.stable],
+      observationWindow: '7 giorni',
+      sourceStatus: FantasySourceStatus.pending,
+      sourceLabel: 'Demo',
+      sourceUpdatedAt: epoch,
+      popularity: 0,
+      illustrationKey: 'park',
+      availability: availability,
+    );
+    final manager = FantasyManager(
+      h.prefs,
+      now: () => h.time,
+      initialMatchday: day,
+      initialCards: [
+        ...h.manager.cards,
+        custom('unavailable', availability: CardAvailability.unavailable),
+        custom('expensive', price: 100),
+        custom('pending'),
+      ],
+      observeTime: false,
+    );
+    addTearDown(manager.dispose);
+    await manager.settled;
+    expect(
+      await manager.transfer(
+        outgoingId: 'parco-nord',
+        incomingId: 'unavailable',
+      ),
+      contains('non disponibile'),
+    );
+    expect(
+      await manager.transfer(outgoingId: 'parco-nord', incomingId: 'expensive'),
+      contains('insufficienti'),
+    );
+    expect(
+      await manager.transfer(outgoingId: 'parco-nord', incomingId: 'pending'),
+      isNull,
+    );
+    expect(manager.transfers, hasLength(1));
+  });
 
   test(
     'new day resets free transfer allowance and preserves previous penalties',
@@ -566,41 +550,38 @@ void main() {
     },
   );
 
-  test(
-    'legacy payload migrates valid values and recomputes transfer penalties without history',
-    () async {
-      final h = await createHarness();
-      final payload =
-          jsonDecode(h.prefs.fantasyStateJson!) as Map<String, dynamic>;
-      payload.remove('version');
-      payload['confirmed'] = true;
-      payload['predictions'] = {'buche-centro': 'stable'};
-      payload['transfers'] = List.generate(
-        4,
-        (index) => {
-          'outgoingCardId': index.isEven ? 'parco-nord' : 'fontanelle-ovest',
-          'incomingCardId': index.isEven ? 'fontanelle-ovest' : 'parco-nord',
-          'createdAt': epoch.toIso8601String(),
-          'cost': 999,
-        },
-      );
-      await h.prefs.setFantasyStateJson(jsonEncode(payload));
-      final manager = FantasyManager(
-        h.prefs,
-        now: () => epoch,
-        initialMatchday: day,
-        observeTime: false,
-      );
-      addTearDown(manager.dispose);
-      await manager.settled;
-      await manager.settled;
-      expect(manager.confirmed, isTrue);
-      expect(manager.predictions['buche-centro'], CivicTrend.stable);
-      expect(manager.transferPenalty, 8);
-      expect(manager.snapshotFor('matchday-1'), isNull);
-      expect((jsonDecode(h.prefs.fantasyStateJson!) as Map)['version'], 2);
-    },
-  );
+  test('legacy payload migrates valid values and recomputes transfer penalties without history', () async {
+    final h = await createHarness();
+    final payload =
+        jsonDecode(h.prefs.fantasyStateJson!) as Map<String, dynamic>;
+    payload.remove('version');
+    payload['confirmed'] = true;
+    payload['predictions'] = {'buche-centro': 'stable'};
+    payload['transfers'] = List.generate(
+      4,
+      (index) => {
+        'outgoingCardId': index.isEven ? 'parco-nord' : 'fontanelle-ovest',
+        'incomingCardId': index.isEven ? 'fontanelle-ovest' : 'parco-nord',
+        'createdAt': epoch.toIso8601String(),
+        'cost': 999,
+      },
+    );
+    await h.prefs.setFantasyStateJson(jsonEncode(payload));
+    final manager = FantasyManager(
+      h.prefs,
+      now: () => epoch,
+      initialMatchday: day,
+      observeTime: false,
+    );
+    addTearDown(manager.dispose);
+    await manager.settled;
+    await manager.settled;
+    expect(manager.confirmed, isTrue);
+    expect(manager.predictions['buche-centro'], CivicTrend.stable);
+    expect(manager.transferPenalty, 8);
+    expect(manager.snapshotFor('matchday-1'), isNull);
+    expect((jsonDecode(h.prefs.fantasyStateJson!) as Map)['version'], 2);
+  });
 
   for (final corruption in [
     'id',
