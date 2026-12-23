@@ -1,4 +1,5 @@
 import 'dart:math';
+
 import 'package:fanta_comune/core/persistence/local_data_store.dart';
 
 import 'package:fanta_comune/core/models/municipality_catalog.dart';
@@ -435,8 +436,7 @@ class MockGameRepository implements GameRepository {
       insights.add(
         const CriticalInsight(
           headline: 'La sicurezza non sempre coincide con l\'esito.',
-          supporting:
-              'Interessante: convinzione e accuratezza non vanno sempre insieme.',
+          supporting: 'Interessante: convinzione e accuratezza non vanno sempre insieme.',
           note: 'Niente giudizi.',
         ),
       );

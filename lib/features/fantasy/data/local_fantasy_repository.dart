@@ -4,6 +4,7 @@ import 'package:fanta_comune/core/preferences/app_prefs.dart';
 import 'package:fanta_comune/features/fantasy/domain/fantasy_game.dart';
 import 'package:fanta_comune/features/fantasy/domain/fantasy_models.dart';
 import 'package:fanta_comune/features/fantasy/domain/fantasy_saved_state.dart';
+
 import 'fantasy_demo_seed.dart';
 import 'fantasy_repository.dart';
 
@@ -31,8 +32,7 @@ class LocalFantasyRepository implements FantasyRepository {
         // The fixture calendar follows the restored matchday, never a restart.
         _game = _copy(_game.savedState);
       } catch (_) {
-        _recovery =
-            'I dati della partita demo non sono leggibili. È stata avviata una partita iniziale: conferma di nuovo la formazione.';
+        _recovery = 'I dati della partita demo non sono leggibili. È stata avviata una partita iniziale: conferma di nuovo la formazione.';
       }
     }
   }

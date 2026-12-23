@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:fanta_comune/core/models/problem_key.dart';
 import 'package:fanta_comune/features/next_problems/domain/proposal_location.dart';
 import 'package:fanta_comune/features/next_problems/domain/proposal_scope.dart';
@@ -36,9 +37,8 @@ class ProposalSubmissionIntent {
          description,
          ProposalLimits.description,
        ) {
-    if (!RegExp(
-          r'^[A-Za-z0-9][A-Za-z0-9._:-]{7,159}$',
-        ).hasMatch(idempotencyKey) ||
+    if (!RegExp(r'^[A-Za-z0-9][A-Za-z0-9._:-]{7,159}$')
+            .hasMatch(idempotencyKey) ||
         submissionScope.isEmpty ||
         scope.namespace.isEmpty ||
         scope.environment.isEmpty ||

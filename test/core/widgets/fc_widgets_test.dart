@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fanta_comune/core/theme/app_theme.dart';
@@ -94,9 +95,9 @@ void main() {
   testWidgets('token artifact matches runtime typography and layout', (
     tester,
   ) async {
-    final tokens =
-        jsonDecode(File('assets/tokens.json').readAsStringSync())
-            as Map<String, dynamic>;
+    final tokens = jsonDecode(
+      File('assets/tokens.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
     final typography = tokens['typography'] as Map<String, dynamic>;
     late ThemeData theme;
     await tester.pumpWidget(

@@ -109,9 +109,8 @@ class FantasySavedState {
       predictions: trends(map(json['predictions'] ?? <String, dynamic>{})),
       motivations: legacy
           ? {}
-          : map(
-              json['motivations'],
-            ).map((key, value) => MapEntry(key, value as String)),
+          : map(json['motivations'])
+                .map((key, value) => MapEntry(key, value as String)),
       transfers: transfers,
       snapshots: snapshots,
       reflections: legacy

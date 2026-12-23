@@ -1,5 +1,7 @@
 import 'package:fanta_comune/core/config/app_config.dart';
+
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -12,6 +14,7 @@ import 'package:fanta_comune/features/game/domain/reputation_score.dart';
 import 'package:fanta_comune/features/profile/presentation/profile_page.dart';
 import 'package:fanta_comune/features/leaderboard/presentation/leaderboard_page.dart';
 import 'package:fanta_comune/features/leaderboard/domain/leaderboard_entry.dart';
+
 import '../../../helpers/test_app.dart';
 
 void main() {
@@ -171,9 +174,8 @@ Future<AppPrefs> _pump(
         theme: AppTheme.light(),
         routerConfig: router,
         builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(
-            context,
-          ).copyWith(textScaler: const TextScaler.linear(2)),
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: const TextScaler.linear(2)),
           child: child!,
         ),
       ),

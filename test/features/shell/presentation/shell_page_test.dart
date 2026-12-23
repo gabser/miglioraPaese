@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:fanta_comune/core/preferences/app_prefs.dart';
 import 'package:fanta_comune/core/theme/app_theme.dart';
 import 'package:fanta_comune/features/shell/presentation/shell_page.dart';
+
 import '../../../helpers/test_app.dart';
 
 void main() {
@@ -62,9 +63,8 @@ void main() {
               theme: theme,
               routerConfig: router,
               builder: (context, child) => MediaQuery(
-                data: MediaQuery.of(
-                  context,
-                ).copyWith(textScaler: const TextScaler.linear(2)),
+                data: MediaQuery.of(context)
+                    .copyWith(textScaler: const TextScaler.linear(2)),
                 child: child!,
               ),
             ),

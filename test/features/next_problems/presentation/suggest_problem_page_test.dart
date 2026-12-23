@@ -1,8 +1,12 @@
 import '../../../helpers/submission_test_provider.dart';
+
 import 'dart:async';
+
 import 'package:flutter_map/flutter_map.dart';
 import 'package:fanta_comune/core/config/app_config.dart';
+
 import '../../../helpers/proposal_form_actions.dart';
+
 import 'package:fanta_comune/features/next_problems/domain/proposal_location.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,6 +21,7 @@ import 'package:fanta_comune/features/next_problems/domain/suggested_problem.dar
 import 'package:fanta_comune/features/next_problems/domain/suggested_problem_status.dart';
 import 'package:fanta_comune/features/next_problems/domain/vote_choice.dart';
 import 'package:fanta_comune/features/next_problems/presentation/suggest_problem_page.dart';
+
 import '../../../helpers/test_app.dart';
 
 final _title = find.byKey(const ValueKey('proposal-title'));

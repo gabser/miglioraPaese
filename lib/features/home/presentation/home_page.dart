@@ -53,8 +53,7 @@ class HomePage extends StatelessWidget {
                     data.activationState == MunicipalityActivationState.active)
                   GameBanner(
                     title: 'Fanta Comune',
-                    subtitle:
-                        'Fai una previsione sui problemi del Comune. Confronta gli esiti e i tuoi punti in classifica.',
+                    subtitle: 'Fai una previsione sui problemi del Comune. Confronta gli esiti e i tuoi punti in classifica.',
                     stickerLabel: _turnLabel(data.turn),
                     shimmer: data.predictions.isNotEmpty,
                     cta: FilledButton.icon(

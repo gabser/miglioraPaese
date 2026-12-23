@@ -56,8 +56,7 @@ class ProposalDetailCubit extends Cubit<ProposalDetailState> {
       emit(
         const ProposalDetailState(
           ProposalDetailStatus.reset,
-          message:
-              'I dati locali sono stati azzerati. Riapri le proposte per continuare.',
+          message: 'I dati locali sono stati azzerati. Riapri le proposte per continuare.',
         ),
       );
     }

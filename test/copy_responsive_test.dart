@@ -28,9 +28,9 @@ void main() {
       final loader = FontLoader(family);
       for (final name in names) {
         loader.addFont(
-          File(
-            '$directory/$name',
-          ).readAsBytes().then((bytes) => ByteData.sublistView(bytes)),
+          File('$directory/$name')
+              .readAsBytes()
+              .then((bytes) => ByteData.sublistView(bytes)),
         );
       }
       await loader.load();
@@ -216,9 +216,8 @@ Future<void> captureCopy(
     final picture = await boundary.toImage();
     final bytes = await picture.toByteData(format: ui.ImageByteFormat.png);
     await Directory(directory).create(recursive: true);
-    await File(
-      '$directory/$name.png',
-    ).writeAsBytes(bytes!.buffer.asUint8List());
+    await File('$directory/$name.png')
+        .writeAsBytes(bytes!.buffer.asUint8List());
     picture.dispose();
   });
 }

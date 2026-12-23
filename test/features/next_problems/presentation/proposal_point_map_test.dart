@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:ui' as ui;
+
 import 'package:latlong2/latlong.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -10,6 +11,7 @@ import 'package:provider/provider.dart';
 import 'package:fanta_comune/core/config/app_config.dart';
 import 'package:fanta_comune/features/next_problems/domain/proposal_location.dart';
 import 'package:fanta_comune/features/next_problems/presentation/proposal_point_map.dart';
+
 import '../../../helpers/proposal_form_actions.dart';
 
 class _FailedImage extends ImageProvider<_FailedImage> {
@@ -206,8 +208,7 @@ void main() {
       expect(
         points,
         hasLength(1),
-        reason:
-            'An action queued before the tile was evicted must also be rejected.',
+        reason: 'An action queued before the tile was evicted must also be rejected.',
       );
       await tester.tapAt(tester.getCenter(map) + const Offset(25, 20));
       await tester.pump(const Duration(milliseconds: 300));

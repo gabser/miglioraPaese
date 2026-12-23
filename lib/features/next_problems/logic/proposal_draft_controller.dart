@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:fanta_comune/core/models/problem_key.dart';
 import 'package:fanta_comune/features/next_problems/domain/proposal_case_catalog.dart';
 import 'package:fanta_comune/features/next_problems/domain/proposal_location.dart';

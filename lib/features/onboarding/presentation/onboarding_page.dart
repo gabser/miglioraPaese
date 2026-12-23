@@ -100,9 +100,8 @@ class _OnboardingPageState extends State<OnboardingPage> {
                       ),
                       Text(
                         VenialCopy.onboardingCityTitle,
-                        style: TypographyX.titleMedium(
-                          context,
-                        )?.copyWith(fontWeight: FontWeight.w800),
+                        style: TypographyX.titleMedium(context)
+                            ?.copyWith(fontWeight: FontWeight.w800),
                       ),
                       const SizedBox(height: AppTokens.s12),
                       TextField(

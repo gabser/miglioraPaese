@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fanta_comune/core/models/problem_key.dart';
 import 'package:fanta_comune/core/network/api_exception.dart';
@@ -14,6 +15,7 @@ import 'package:fanta_comune/features/next_problems/domain/suggested_problem_sta
 import 'package:fanta_comune/features/next_problems/domain/vote_choice.dart';
 import 'package:fanta_comune/features/next_problems/logic/proposal_detail_cubit.dart';
 import 'package:fanta_comune/features/next_problems/logic/proposal_submission_coordinator.dart';
+
 import '../../../helpers/memory_local_backend.dart';
 import 'proposal_similarity_controller_test.dart' as fixture;
 
@@ -64,76 +66,70 @@ class StateHost {
 }
 
 void main() {
-  test(
-    'real mock detail rereads promoted state, keeps snapshot, reconstructs ledger and proves original scope',
-    () async {
-      final h = StateHost();
-      final view = await h.receipts.start(
-        scope: h.scope,
-        draftRevision: 0,
-        title: 'Alberi',
-        description: 'Serve ombra.',
-        category: ProblemKey.green,
-        location: const ProposalLocation.municipality(),
-      );
-      final intent = view.intent!;
-      await h.repo.voteSuggestedProblem(
+  test('real mock detail rereads promoted state, keeps snapshot, reconstructs ledger and proves original scope', () async {
+    final h = StateHost();
+    final view = await h.receipts.start(
+      scope: h.scope,
+      draftRevision: 0,
+      title: 'Alberi',
+      description: 'Serve ombra.',
+      category: ProblemKey.green,
+      location: const ProposalLocation.municipality(),
+    );
+    final intent = view.intent!;
+    await h.repo.voteSuggestedProblem(
+      municipalityId: 'bologna',
+      problemId: intent.receipt!.id,
+      vote: VoteChoice.up,
+    );
+    final live = await h.repo.getOwnSuggestedProblem(
+      municipalityId: 'bologna',
+      problemId: intent.receipt!.id,
+      submissionScope: intent.submissionScope,
+    );
+    expect(live.status, SuggestedProblemStatus.approved);
+    expect(
+      h.receipts.savedReceipt(h.scope).intent!.receipt!.status,
+      SuggestedProblemStatus.pending,
+    );
+    final freshLoop = CivicLoopStore(currentUserId: 'test', localData: h.data);
+    final fresh = MockNextProblemsRepository(
+      currentUserId: 'test',
+      store: freshLoop,
+    );
+    expect(
+      (await fresh.getOwnSuggestedProblem(
         municipalityId: 'bologna',
-        problemId: intent.receipt!.id,
-        vote: VoteChoice.up,
-      );
-      final live = await h.repo.getOwnSuggestedProblem(
-        municipalityId: 'bologna',
-        problemId: intent.receipt!.id,
+        problemId: live.id,
         submissionScope: intent.submissionScope,
-      );
-      expect(live.status, SuggestedProblemStatus.approved);
-      expect(
-        h.receipts.savedReceipt(h.scope).intent!.receipt!.status,
-        SuggestedProblemStatus.pending,
-      );
-      final freshLoop = CivicLoopStore(
-        currentUserId: 'test',
-        localData: h.data,
-      );
-      final fresh = MockNextProblemsRepository(
-        currentUserId: 'test',
-        store: freshLoop,
-      );
-      expect(
-        (await fresh.getOwnSuggestedProblem(
-          municipalityId: 'bologna',
-          problemId: live.id,
-          submissionScope: intent.submissionScope,
-        )).id,
-        live.id,
-      );
-      await expectLater(
-        fresh.getOwnSuggestedProblem(
-          municipalityId: 'castel-bolognese',
-          problemId: live.id,
-          submissionScope: intent.submissionScope,
+      )).id,
+      live.id,
+    );
+    await expectLater(
+      fresh.getOwnSuggestedProblem(
+        municipalityId: 'castel-bolognese',
+        problemId: live.id,
+        submissionScope: intent.submissionScope,
+      ),
+      throwsA(isA<ApiException>().having((e) => e.statusCode, 'status', 404)),
+    );
+    await expectLater(
+      fresh.getOwnSuggestedProblem(
+        municipalityId: 'bologna',
+        problemId: live.id,
+        submissionScope: 'mock:another-user',
+      ),
+      throwsA(
+        isA<ApiException>().having(
+          (e) => e.code,
+          'code',
+          'proposal_scope_changed',
         ),
-        throwsA(isA<ApiException>().having((e) => e.statusCode, 'status', 404)),
-      );
-      await expectLater(
-        fresh.getOwnSuggestedProblem(
-          municipalityId: 'bologna',
-          problemId: live.id,
-          submissionScope: 'mock:another-user',
-        ),
-        throwsA(
-          isA<ApiException>().having(
-            (e) => e.code,
-            'code',
-            'proposal_scope_changed',
-          ),
-        ),
-      );
-      freshLoop.dispose();
-      h.dispose();
-    },
-  );
+      ),
+    );
+    freshLoop.dispose();
+    h.dispose();
+  });
   test(
     'newest detail read wins and late previous response cannot undo status',
     () async {
@@ -152,23 +148,20 @@ void main() {
       h.dispose();
     },
   );
-  test(
-    'public rejected or mismatched detail fails closed instead of rendering private data',
-    () async {
-      for (final item in [
-        fixture.item('read-id', status: 'rejected'),
-        fixture.item('another-id'),
-      ]) {
-        final h = StateHost();
-        final cubit = h.reader(Delayed([Future.value(item)]));
-        await cubit.load();
-        expect(cubit.state.status, ProposalDetailStatus.unavailable);
-        expect(cubit.state.problem, isNull);
-        await cubit.close();
-        h.dispose();
-      }
-    },
-  );
+  test('public rejected or mismatched detail fails closed instead of rendering private data', () async {
+    for (final item in [
+      fixture.item('read-id', status: 'rejected'),
+      fixture.item('another-id'),
+    ]) {
+      final h = StateHost();
+      final cubit = h.reader(Delayed([Future.value(item)]));
+      await cubit.load();
+      expect(cubit.state.status, ProposalDetailStatus.unavailable);
+      expect(cubit.state.problem, isNull);
+      await cubit.close();
+      h.dispose();
+    }
+  });
   test(
     'reset invalidates pending detail and dispose does not publish or throw',
     () async {

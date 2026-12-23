@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:fanta_comune/core/config/app_config.dart';
@@ -11,6 +12,7 @@ import 'package:fanta_comune/features/next_problems/data/proposal_submission_sto
 import 'package:fanta_comune/features/next_problems/domain/proposal_location.dart';
 import 'package:fanta_comune/features/next_problems/domain/proposal_scope.dart';
 import 'package:fanta_comune/features/next_problems/logic/proposal_submission_coordinator.dart';
+
 import '../../../helpers/memory_local_backend.dart';
 import '../../../support/fantasy_backend.dart';
 
@@ -94,12 +96,10 @@ void main() {
           );
           expect(result.status, SubmissionStatus.outcomeUnknown);
           expect(transport.posts, 1);
-          final initial =
-              await api().getJson(
-                    ['v1', 'municipalities', 'tuglie', 'next-problems'],
-                    queryParameters: {'own': 'true'},
-                  )
-                  as Map;
+          final initial = await api().getJson(
+            ['v1', 'municipalities', 'tuglie', 'next-problems'],
+            queryParameters: {'own': 'true'},
+          ) as Map;
           expect(initial['items'], hasLength(1));
           final id = (initial['items'] as List).single['id'];
           controller.dispose();
@@ -121,22 +121,18 @@ void main() {
             ProposalCoordinates(latitude: 40.0736, longitude: 18.0986),
           );
           expect(transport.posts, 1);
-          final lookup =
-              await api().getJson([
-                    'v1',
-                    'municipalities',
-                    'tuglie',
-                    'next-problem-submissions',
-                    'persisted-recovery-key',
-                  ])
-                  as Map;
+          final lookup = await api().getJson([
+            'v1',
+            'municipalities',
+            'tuglie',
+            'next-problem-submissions',
+            'persisted-recovery-key',
+          ]) as Map;
           expect((lookup['receipt'] as Map)['id'], id);
-          final own =
-              await api().getJson(
-                    ['v1', 'municipalities', 'tuglie', 'next-problems'],
-                    queryParameters: {'own': 'true'},
-                  )
-                  as Map;
+          final own = await api().getJson(
+            ['v1', 'municipalities', 'tuglie', 'next-problems'],
+            queryParameters: {'own': 'true'},
+          ) as Map;
           expect(own['items'], hasLength(1));
           expect(
             controller.savedReceipt(scope).intent!.receipt!.createdAt,

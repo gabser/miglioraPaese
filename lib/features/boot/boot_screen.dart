@@ -88,9 +88,8 @@ class _BootScreenState extends State<BootScreen> {
                         const SizedBox(height: AppTokens.s12),
                         Text(
                           VenialCopy.bootHeroTitle,
-                          style: TypographyX.headlineSmall(
-                            context,
-                          )?.copyWith(color: colorScheme.primary),
+                          style: TypographyX.headlineSmall(context)
+                              ?.copyWith(color: colorScheme.primary),
                         ),
                         const SizedBox(height: AppTokens.s12),
                         Text(

@@ -1,8 +1,11 @@
 import 'package:fanta_comune/features/next_problems/logic/next_problems_cubit.dart';
 import 'package:fanta_comune/features/next_problems/logic/next_problems_state.dart';
+
 import '../../../helpers/submission_test_provider.dart';
 import '../../../helpers/proposal_form_actions.dart';
+
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -18,6 +21,7 @@ import 'package:fanta_comune/features/next_problems/domain/proposal_location.dar
 import 'package:fanta_comune/features/next_problems/domain/suggested_problem.dart';
 import 'package:fanta_comune/features/next_problems/domain/suggested_problem_status.dart';
 import 'package:fanta_comune/features/next_problems/data/next_problems_repository.dart';
+
 import '../../../helpers/test_app.dart';
 
 final _title = find.byKey(const ValueKey('proposal-title'));
@@ -403,14 +407,13 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 20));
       final example =
-          await MockNextProblemsRepository(
-            currentUserId: 'user:test',
-          ).submitSuggestedProblem(
-            municipalityId: 'bologna',
-            title: 'Esempio',
-            description: 'Descrizione',
-            category: ProblemKey.green,
-          );
+          await MockNextProblemsRepository(currentUserId: 'user:test')
+              .submitSuggestedProblem(
+                municipalityId: 'bologna',
+                title: 'Esempio',
+                description: 'Descrizione',
+                category: ProblemKey.green,
+              );
       repository.pendingLists['castel-bolognese']!.complete([
         example.copyWith(id: 'same-id', title: 'Titolo Castel'),
       ]);

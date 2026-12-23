@@ -8,6 +8,7 @@ import 'package:fanta_comune/features/next_problems/domain/proposal_draft.dart';
 import 'package:fanta_comune/features/next_problems/domain/proposal_location.dart';
 import 'package:fanta_comune/features/next_problems/domain/proposal_scope.dart';
 import 'package:fanta_comune/features/next_problems/logic/proposal_draft_controller.dart';
+
 import '../../../helpers/memory_local_backend.dart';
 
 void main() {
@@ -64,74 +65,68 @@ void main() {
     );
   });
 
-  test(
-    'step, choices, pin and per-field manual edits survive restart and scope isolation',
-    () async {
-      final backend = MemoryLocalBackend();
-      var data = LocalDataStore(backend: backend);
-      ProposalScope scope(String id) => ProposalScope.fromConfig(
-        municipalityId: id,
-        config: AppConfig.fromValues(),
-        namespace: data.namespace,
-      );
-      var store = ProposalDraftStore(data);
-      var controller = ProposalDraftController(
-        store: store,
-        scope: scope('bologna'),
-      );
-      final pin = ProposalCoordinates(latitude: 44.49, longitude: 11.34);
-      controller.chooseCategory(ProblemKey.lighting);
-      controller.chooseCase(0);
-      controller.chooseDetail('3');
-      controller.choosePin(pin);
-      controller.goToStep(2);
-      controller.regenerate();
-      controller.edit(
-        controller.draft.copyWith(
-          title: 'Titolo modificato',
-          titleCustomized: true,
-        ),
-      );
-      expect(await controller.flush(), isTrue);
-      controller.dispose();
-      data.dispose();
-      data = LocalDataStore(backend: backend);
-      store = ProposalDraftStore(data);
-      controller = ProposalDraftController(
-        store: store,
-        scope: scope('bologna'),
-      );
-      expect(controller.draft.step, 2);
-      expect(controller.draft.coordinates, pin);
-      expect(controller.draft.detail, '3');
-      expect(controller.draft.title, 'Titolo modificato');
-      controller.goToStep(0);
-      controller.chooseCategory(ProblemKey.noise);
-      expect(controller.draft.caseIndex, isNull);
-      expect(controller.draft.detail, isNull);
-      controller.chooseCase(1);
-      controller.chooseDetail('Sera');
-      controller.regenerate();
-      expect(controller.draft.title, 'Titolo modificato');
-      expect(
-        controller.draft.description,
-        contains('Rumori da lavori. Momento: sera.'),
-      );
-      controller.regenerate(force: true);
-      expect(controller.draft.title, 'Rumori da lavori');
-      expect(controller.draft.titleCustomized, isFalse);
-      expect(store.load(scope('comune:Milano')), isNull);
-      controller.chooseKind(ProposalLocationKind.municipality);
-      expect(controller.draft.coordinates, isNull);
-      controller.chooseKind(ProposalLocationKind.specific);
-      expect(controller.draft.coordinates, isNull);
-      controller.choosePin(pin);
-      controller.choosePin(null);
-      expect(controller.draft.coordinates, isNull);
-      await controller.flush();
-      controller.dispose();
-    },
-  );
+  test('step, choices, pin and per-field manual edits survive restart and scope isolation', () async {
+    final backend = MemoryLocalBackend();
+    var data = LocalDataStore(backend: backend);
+    ProposalScope scope(String id) => ProposalScope.fromConfig(
+      municipalityId: id,
+      config: AppConfig.fromValues(),
+      namespace: data.namespace,
+    );
+    var store = ProposalDraftStore(data);
+    var controller = ProposalDraftController(
+      store: store,
+      scope: scope('bologna'),
+    );
+    final pin = ProposalCoordinates(latitude: 44.49, longitude: 11.34);
+    controller.chooseCategory(ProblemKey.lighting);
+    controller.chooseCase(0);
+    controller.chooseDetail('3');
+    controller.choosePin(pin);
+    controller.goToStep(2);
+    controller.regenerate();
+    controller.edit(
+      controller.draft.copyWith(
+        title: 'Titolo modificato',
+        titleCustomized: true,
+      ),
+    );
+    expect(await controller.flush(), isTrue);
+    controller.dispose();
+    data.dispose();
+    data = LocalDataStore(backend: backend);
+    store = ProposalDraftStore(data);
+    controller = ProposalDraftController(store: store, scope: scope('bologna'));
+    expect(controller.draft.step, 2);
+    expect(controller.draft.coordinates, pin);
+    expect(controller.draft.detail, '3');
+    expect(controller.draft.title, 'Titolo modificato');
+    controller.goToStep(0);
+    controller.chooseCategory(ProblemKey.noise);
+    expect(controller.draft.caseIndex, isNull);
+    expect(controller.draft.detail, isNull);
+    controller.chooseCase(1);
+    controller.chooseDetail('Sera');
+    controller.regenerate();
+    expect(controller.draft.title, 'Titolo modificato');
+    expect(
+      controller.draft.description,
+      contains('Rumori da lavori. Momento: sera.'),
+    );
+    controller.regenerate(force: true);
+    expect(controller.draft.title, 'Rumori da lavori');
+    expect(controller.draft.titleCustomized, isFalse);
+    expect(store.load(scope('comune:Milano')), isNull);
+    controller.chooseKind(ProposalLocationKind.municipality);
+    expect(controller.draft.coordinates, isNull);
+    controller.chooseKind(ProposalLocationKind.specific);
+    expect(controller.draft.coordinates, isNull);
+    controller.choosePin(pin);
+    controller.choosePin(null);
+    expect(controller.draft.coordinates, isNull);
+    await controller.flush();
+    controller.dispose();
+  });
 
   test(
     'coordinates validate and participate in equality and normalized payloads',

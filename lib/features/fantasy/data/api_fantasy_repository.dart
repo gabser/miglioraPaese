@@ -1,6 +1,9 @@
 import 'dart:convert';
+
 import 'package:fanta_comune/features/fantasy/data/fantasy_league_repository.dart';
+
 import 'dart:math';
+
 import 'package:fanta_comune/core/network/api_client.dart';
 import 'package:fanta_comune/core/network/api_exception.dart';
 import 'package:fanta_comune/core/preferences/app_prefs.dart';
@@ -300,9 +303,9 @@ class ApiFantasyRepository
     return load();
   });
 
-  String _randomKey() => base64UrlEncode(
-    List.generate(24, (_) => Random.secure().nextInt(256)),
-  ).replaceAll('=', '');
+  String _randomKey() =>
+      base64UrlEncode(List.generate(24, (_) => Random.secure().nextInt(256)))
+          .replaceAll('=', '');
   @override
   Future<List<RemoteFantasyLeague>> loadLeagues() => _guard(() async {
     final listing = await get(['leagues']);

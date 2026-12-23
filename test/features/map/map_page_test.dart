@@ -114,9 +114,8 @@ void main() {
       'municipality_id': 'comune:Tuglie',
     });
     final prefs = await AppPrefs.init();
-    final snapshot = await AssetMapPlacesRepository(
-      bundle: rootBundle,
-    ).load('tuglie');
+    final snapshot = await AssetMapPlacesRepository(bundle: rootBundle)
+        .load('tuglie');
     await tester.pumpWidget(
       MultiProvider(
         providers: [

@@ -126,9 +126,8 @@ class _PlayView extends StatelessWidget {
                                         onResolveTurn: cubit.resolveTurn,
                                       );
                                       if (constraints.maxWidth >= 680 &&
-                                          MediaQuery.textScalerOf(
-                                                context,
-                                              ).scale(14) <=
+                                          MediaQuery.textScalerOf(context)
+                                                  .scale(14) <=
                                               20) {
                                         return IntrinsicHeight(
                                           child: Row(

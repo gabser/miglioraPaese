@@ -1,5 +1,7 @@
 import 'package:fanta_comune/features/next_problems/logic/proposal_submission_coordinator.dart';
+
 import 'dart:async';
+
 import 'package:flutter_map/flutter_map.dart';
 import 'package:fanta_comune/features/next_problems/domain/proposal_case_catalog.dart';
 import 'package:fanta_comune/features/next_problems/presentation/proposal_point_map.dart';
@@ -169,8 +171,7 @@ class _SuggestProblemViewState extends State<_SuggestProblemView> {
       if (!mounted || _draftController?.scope != scope) return;
       setState(() {
         _capabilitiesReady = false;
-        _capabilityError =
-            'Il servizio proposte non è raggiungibile. La bozza resta su questo dispositivo.';
+        _capabilityError = 'Il servizio proposte non è raggiungibile. La bozza resta su questo dispositivo.';
       });
     }
   }
@@ -556,9 +557,8 @@ class _SuggestProblemViewState extends State<_SuggestProblemView> {
         result.status != SubmissionStatus.outcomeUnknown &&
         result.status != SubmissionStatus.scopeLost &&
         result.status != SubmissionStatus.receiptUnsaved) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(result.message!)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(result.message!)));
     }
   }
 
@@ -797,18 +797,16 @@ class _SuggestProblemViewState extends State<_SuggestProblemView> {
                   ? _requiredText(value, 'Luogo', ProposalLimits.label)
                   : _optionalText(value, ProposalLimits.label)),
           textInputAction: TextInputAction.next,
-          buildCounter:
-              (
-                context, {
-                required currentLength,
-                required isFocused,
-                maxLength,
-              }) => _counter(_labelController, ProposalLimits.label),
+          buildCounter: (
+            context, {
+            required currentLength,
+            required isFocused,
+            maxLength,
+          }) => _counter(_labelController, ProposalLimits.label),
           decoration: const InputDecoration(
             labelText: 'Nome del luogo',
             hintText: 'Via Milano, parco, incrocio o tratto di strada',
-            helperText:
-                'Facoltativo con pin · senza pin indica il nome · massimo 120 caratteri',
+            helperText: 'Facoltativo con pin · senza pin indica il nome · massimo 120 caratteri',
             helperMaxLines: 4,
             errorMaxLines: 3,
             floatingLabelBehavior: FloatingLabelBehavior.always,
@@ -828,13 +826,12 @@ class _SuggestProblemViewState extends State<_SuggestProblemView> {
               validator: (value) =>
                   _serverError('location.civic') ??
                   _optionalText(value, ProposalLimits.civic),
-              buildCounter:
-                  (
-                    context, {
-                    required currentLength,
-                    required isFocused,
-                    maxLength,
-                  }) => _counter(_civicController, ProposalLimits.civic),
+              buildCounter: (
+                context, {
+                required currentLength,
+                required isFocused,
+                maxLength,
+              }) => _counter(_civicController, ProposalLimits.civic),
               decoration: const InputDecoration(
                 labelText: 'Civico',
                 hintText: 'Ad esempio 12/A',
@@ -854,14 +851,12 @@ class _SuggestProblemViewState extends State<_SuggestProblemView> {
               validator: (value) =>
                   _serverError('location.reference') ??
                   _optionalText(value, ProposalLimits.reference),
-              buildCounter:
-                  (
-                    context, {
-                    required currentLength,
-                    required isFocused,
-                    maxLength,
-                  }) =>
-                      _counter(_referenceController, ProposalLimits.reference),
+              buildCounter: (
+                context, {
+                required currentLength,
+                required isFocused,
+                maxLength,
+              }) => _counter(_referenceController, ProposalLimits.reference),
               decoration: const InputDecoration(
                 labelText: 'Come riconoscere il punto',
                 hintText: 'Ingresso del parco, incrocio o tratto interessato',
@@ -1041,9 +1036,12 @@ class _SuggestProblemViewState extends State<_SuggestProblemView> {
       helperText: 'Modificabile · massimo $limit caratteri',
       errorMaxLines: 3,
     ),
-    buildCounter:
-        (context, {required currentLength, required isFocused, maxLength}) =>
-            _counter(controller, limit),
+    buildCounter: (
+      context, {
+      required currentLength,
+      required isFocused,
+      maxLength,
+    }) => _counter(controller, limit),
   );
 
   Widget _review(String municipality) => Column(

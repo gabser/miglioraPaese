@@ -194,9 +194,9 @@ class _BoardPageState extends State<BoardPage> {
                                 SizedBox(
                                   width: fieldWidth,
                                   child: DropdownButtonFormField<ProblemKey>(
-                                    style: Theme.of(
-                                      context,
-                                    ).textTheme.bodyMedium,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodyMedium,
                                     key: ValueKey(
                                       'board-category-${_category?.name}',
                                     ),
@@ -227,9 +227,9 @@ class _BoardPageState extends State<BoardPage> {
                                 SizedBox(
                                   width: fieldWidth,
                                   child: DropdownButtonFormField<ProblemStatus>(
-                                    style: Theme.of(
-                                      context,
-                                    ).textTheme.bodyMedium,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodyMedium,
                                     key: ValueKey(
                                       'board-status-${_status?.name}',
                                     ),
@@ -258,9 +258,9 @@ class _BoardPageState extends State<BoardPage> {
                                 SizedBox(
                                   width: fieldWidth,
                                   child: DropdownButtonFormField<_BoardSort>(
-                                    style: Theme.of(
-                                      context,
-                                    ).textTheme.bodyMedium,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodyMedium,
                                     key: const ValueKey('board-sort'),
                                     initialValue: _sort,
                                     isExpanded: true,
@@ -400,8 +400,7 @@ class _BoardActivationEmpty extends StatelessWidget {
           const SizedBox(height: AppTokens.s16),
           const FcSectionHeader(
             title: 'Cosa puoi osservare',
-            subtitle:
-                'Indica la zona o il percorso che conosci; non serve una mappa.',
+            subtitle: 'Indica la zona o il percorso che conosci; non serve una mappa.',
           ),
           const SizedBox(height: AppTokens.s12),
           const Text(
@@ -468,9 +467,8 @@ class _BoardTile extends StatelessWidget {
           const SizedBox(height: AppTokens.s8),
           Text(
             '${problem.trendPercent >= 0 ? '+' : ''}${problem.trendPercent}% andamento del tema',
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: AppTokens.foregroundFor(color),
-            ),
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: AppTokens.foregroundFor(color)),
           ),
           if (prediction != null) ...[
             const SizedBox(height: AppTokens.s8),
