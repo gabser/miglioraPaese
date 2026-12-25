@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:fanta_comune/core/persistence/local_data_store.dart';
+
 import 'package:fanta_comune/core/models/problem_key.dart';
 import 'package:fanta_comune/features/next_problems/domain/proposal_case_catalog.dart';
 import 'package:fanta_comune/features/next_problems/domain/proposal_location.dart';
@@ -33,6 +35,7 @@ class ProposalDraftController extends ChangeNotifier {
   bool _reset = false;
   int _persistedRevision = 0;
   int _failedRevision = -1;
+  bool conflict = false;
 
   void edit(ProposalDraft value) {
     if (_reset || _disposed) return;
@@ -104,7 +107,10 @@ class ProposalDraftController extends ChangeNotifier {
                 : DraftSaveStatus.saved;
             notifyListeners();
           },
-          onError: (Object _, StackTrace __) {
+          onError: (Object error, StackTrace __) {
+            conflict =
+                error is LocalDataConflictException ||
+                error is LocalDataResetException;
             _failedRevision = snapshot.revision;
             if (_disposed || _reset || draft.revision != snapshot.revision)
               return;
