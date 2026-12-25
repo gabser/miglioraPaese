@@ -337,7 +337,9 @@ class _SuggestProblemViewState extends State<_SuggestProblemView> {
       DraftSaveStatus.saving => 'Salvataggio della bozza…',
       DraftSaveStatus.saved => 'Bozza salvata su questo dispositivo.',
       DraftSaveStatus.failed =>
-        'Bozza non salvata. Tieni aperta questa pagina e riprova.',
+        _draftController!.conflict
+            ? 'Bozza modificata o eliminata in un’altra scheda. Copia le modifiche non salvate prima di ricaricare.'
+            : 'Bozza non salvata. Tieni aperta questa pagina e riprova.',
       DraftSaveStatus.reset =>
         'Dati locali azzerati. Scegli di nuovo il Comune.',
       null => 'Scegli il Comune prima di compilare la proposta.',
@@ -352,7 +354,7 @@ class _SuggestProblemViewState extends State<_SuggestProblemView> {
               status == DraftSaveStatus.reset,
           child: Text(text, key: const ValueKey('proposal-draft-status')),
         ),
-        if (status == DraftSaveStatus.failed)
+        if (status == DraftSaveStatus.failed && !_draftController!.conflict)
           TextButton(
             onPressed: _draftController!.retry,
             child: const Text(VenialCopy.retrySaveCta),

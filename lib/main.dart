@@ -7,7 +7,25 @@ import 'package:fanta_comune/core/preferences/app_prefs.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final appPrefs = await AppPrefs.init();
+  final AppPrefs appPrefs;
+  try {
+    appPrefs = await AppPrefs.init();
+  } on Exception {
+    runApp(
+      const MaterialApp(
+        home: Scaffold(
+          body: SafeArea(
+            child: Center(
+              child: Text(
+                'Archivio locale non disponibile. Apri la pagina in HTTPS con un browser che supporta Web Locks e consenti il salvataggio locale.',
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    return;
+  }
   final config = AppConfig.fromEnvironment();
   final pilotMunicipalityId = config.pilotMunicipalityId;
   if (pilotMunicipalityId != null &&

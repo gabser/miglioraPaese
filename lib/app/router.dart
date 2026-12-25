@@ -173,7 +173,10 @@ GoRouter buildRouter(AppPrefs appPrefs, AppConfig config) {
             routes: [
               GoRoute(
                 path: '/home',
-                builder: (context, state) => const HomePage(),
+                builder: (context, state) => HomePage(
+                  watchFirst:
+                      state.uri.queryParameters['focus'] == 'sentinella',
+                ),
               ),
             ],
           ),

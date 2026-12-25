@@ -1,3 +1,4 @@
+import 'package:fanta_comune/features/civic_loop/presentation/watch_panel.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -21,7 +22,8 @@ import 'package:fanta_comune/features/leaderboard/domain/leaderboard_entry.dart'
 
 /// Dashboard principale ispirata al mockup Fanta Comune.
 class HomePage extends StatelessWidget {
-  const HomePage({super.key});
+  const HomePage({super.key, this.watchFirst = false});
+  final bool watchFirst;
 
   @override
   Widget build(BuildContext context) {
@@ -33,6 +35,14 @@ class HomePage extends StatelessWidget {
       future: _loadHomeSnapshot(repository, municipalityId),
       builder: (context, snapshot) {
         final data = snapshot.data;
+        final panel =
+            data != null &&
+                snapshot.connectionState == ConnectionState.done &&
+                data.activationState == MunicipalityActivationState.active &&
+                context.read<AppConfig?>()?.gameDataSource ==
+                    GameDataSource.mock
+            ? WatchPanel(prefs: prefs, problems: data.problems)
+            : null;
 
         return SingleChildScrollView(
           child: FcPageShell(
@@ -43,6 +53,7 @@ class HomePage extends StatelessWidget {
                   name: MunicipalityCatalog.displayNameFromId(municipalityId),
                 ),
                 const SizedBox(height: AppTokens.s8),
+                if (watchFirst && panel != null) panel,
                 Text(
                   'Gioco delle previsioni',
                   style: Theme.of(context).textTheme.labelLarge,
@@ -63,6 +74,7 @@ class HomePage extends StatelessWidget {
                     ),
                   ),
                 const SizedBox(height: AppTokens.s20),
+                if (!watchFirst && panel != null) panel,
                 if (snapshot.connectionState == ConnectionState.waiting &&
                     data == null)
                   const _HomeLoading()

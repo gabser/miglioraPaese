@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
+import 'document_lock.dart';
+
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -53,6 +55,10 @@ class SharedPreferencesLocalBackend implements LocalDataBackend {
   }
 }
 
+class LocalDataConflictException extends LocalDataWriteException {
+  const LocalDataConflictException();
+}
+
 class LocalDataWriteException implements Exception {
   const LocalDataWriteException();
 }
@@ -79,20 +85,30 @@ class LocalDataMutation<T> {
 /// One atomic feature document and one queue shared with preference writes.
 /// All mutations are committed before being published to consumers.
 class LocalDataStore extends ChangeNotifier {
-  LocalDataStore({required this.backend, this.key = 'proposal_local_data_v1'}) {
+  LocalDataStore({
+    required this.backend,
+    this.key = 'proposal_local_data_v1',
+    this.coordinated = kIsWeb,
+  }) {
     try {
       final raw = backend.readString(key);
       if (raw != null) {
         final root = jsonDecode(raw);
         if (root is! Map<String, dynamic> ||
-            root['version'] != 1 ||
+            !const [1, 2].contains(root['version']) ||
             root['epoch'] is! int ||
             (root['epoch'] as int) < 0 ||
             root['namespace'] is! String ||
             (root['namespace'] as String).isEmpty ||
             root['entries'] is! Map<String, dynamic> ||
-            root.length != 4) {
+            root.length != (root['version'] == 1 ? 4 : 5)) {
           throw const LocalDataCorruptException();
+        }
+        if (root['version'] == 2) {
+          _versions = Map<String, int>.from(root['versions'] as Map);
+          if (_versions.values.any((v) => v < 1)) {
+            throw const LocalDataCorruptException();
+          }
         }
         _epoch = root['epoch'] as int;
         _namespace = root['namespace'] as String;
@@ -103,7 +119,39 @@ class LocalDataStore extends ChangeNotifier {
     }
   }
 
+  final bool coordinated;
+  Map<String, int> _versions = {};
   final LocalDataBackend backend;
+
+  String _encode(Map<String, Object?> entries, Map<String, int> versions) =>
+      jsonEncode({
+        'version': coordinated ? 2 : 1,
+        'epoch': _epoch,
+        'namespace': _namespace,
+        'entries': entries,
+        if (coordinated) 'versions': versions,
+      });
+
+  /// Called under the bootstrap lock so first visits agree on the scope.
+  Future<void> initializeLocked() async {
+    if (backend.readString(key) == null &&
+        !await backend.writeString(key, _encode(_entries, _versions))) {
+      throw const LocalDataWriteException();
+    }
+  }
+
+  Future<LocalDataStore> _fresh({bool reset = false}) async {
+    final source = backend;
+    if (source is SharedPreferencesLocalBackend) await source.prefs.reload();
+    final disk = LocalDataStore(backend: backend, key: key, coordinated: true);
+    if (reset && _corrupt && disk._corrupt) return disk;
+    disk._checkReadable();
+    if (disk.namespace != _namespace || (!reset && disk.epoch != _epoch)) {
+      throw const LocalDataResetException();
+    }
+    return disk;
+  }
+
   final String key;
   Map<String, Object?> _entries = {};
   String _namespace = newLocalId();
@@ -150,14 +198,37 @@ class LocalDataStore extends ChangeNotifier {
       return Future.error(const LocalDataResetException());
     }
     final result = _tail.then((_) async {
-      if (capturedEpoch != _epoch) throw const LocalDataResetException();
-      final value = await action();
-      if (capturedEpoch != _epoch) throw const LocalDataResetException();
+      if (capturedEpoch != _epoch) {
+        throw const LocalDataResetException();
+      }
+      final value = coordinated
+          ? await withDocumentLock(() async {
+              if (capturedEpoch != _epoch) {
+                throw const LocalDataResetException();
+              }
+              final disk = await _fresh();
+              if (capturedEpoch != _epoch) {
+                throw const LocalDataResetException();
+              }
+              _locked = disk;
+              try {
+                return await action();
+              } finally {
+                _locked = null;
+                disk.dispose();
+              }
+            })
+          : await action();
+      if (capturedEpoch != _epoch) {
+        throw const LocalDataResetException();
+      }
       return value;
     });
     _tail = result.then<void>((_) {}, onError: (Object _, StackTrace __) {});
     return result;
   }
+
+  LocalDataStore? _locked;
 
   Future<T> mutate<T>(
     String entryKey,
@@ -167,23 +238,38 @@ class LocalDataStore extends ChangeNotifier {
     final capturedEpoch = expectedEpoch ?? _epoch;
     return run(() async {
       _checkReadable();
-      final mutation = update(_clone(_entries[entryKey]));
-      final next = Map<String, Object?>.from(_entries);
+      final disk = _locked ?? this;
+      // Keep each editor's version, even after deletion. Saving another key
+      // must not silently rebase an outdated editor.
+      if (disk._versions[entryKey] != _versions[entryKey]) {
+        throw const LocalDataConflictException();
+      }
+      final mutation = update(_clone(disk._entries[entryKey]));
+      final next = Map<String, Object?>.from(disk._entries);
       if (mutation.value == null) {
         next.remove(entryKey);
       } else {
         next[entryKey] = _clone(mutation.value);
       }
-      final encoded = jsonEncode({
-        'version': 1,
-        'epoch': _epoch,
-        'namespace': _namespace,
-        'entries': next,
-      });
-      if (!await backend.writeString(key, encoded))
+      final versions = Map<String, int>.from(disk._versions);
+      if (coordinated) versions[entryKey] = (versions[entryKey] ?? 0) + 1;
+      final encoded = _encode(next, versions);
+      if (!await backend.writeString(key, encoded)) {
         throw const LocalDataWriteException();
-      if (capturedEpoch != _epoch) throw const LocalDataResetException();
-      _entries = next;
+      }
+      if (capturedEpoch != _epoch) {
+        throw const LocalDataResetException();
+      }
+      if (coordinated) {
+        _versions[entryKey] = versions[entryKey]!;
+        if (next.containsKey(entryKey)) {
+          _entries[entryKey] = next[entryKey];
+        } else {
+          _entries.remove(entryKey);
+        }
+      } else {
+        _entries = next;
+      }
       _revision++;
       _notify();
       return mutation.result;
@@ -200,18 +286,35 @@ class LocalDataStore extends ChangeNotifier {
 
   /// Immediately invalidates old work, then clears after any in-flight write.
   /// A failed reset blocks new writes until reset is retried successfully.
-  Future<void> reset() {
+  Future<void> reset({Future<void> Function()? afterClear}) {
     if (_resetting) return _resetFuture!;
     _epoch++;
     _resetting = true;
     _resetFailed = false;
     final result = _tail.then((_) async {
       try {
-        if (!await backend.clear()) throw const LocalDataWriteException();
-        _entries = {};
-        _reservedRevisions.clear();
-        _namespace = newLocalId();
-        _corrupt = false;
+        Future<void> clear() async {
+          if (coordinated) {
+            final disk = await _fresh(reset: true);
+            disk.dispose();
+          }
+          if (!await backend.clear()) throw const LocalDataWriteException();
+          _entries = {};
+          _versions.clear();
+          _reservedRevisions.clear();
+          _namespace = newLocalId();
+          _corrupt = false;
+          if (coordinated && !await backend.writeString(key, _encode({}, {}))) {
+            throw const LocalDataWriteException();
+          }
+          await afterClear?.call();
+        }
+
+        if (coordinated) {
+          await withDocumentLock(clear);
+        } else {
+          await clear();
+        }
         _revision++;
       } catch (_) {
         _resetFailed = true;

@@ -1,3 +1,4 @@
+import 'package:fanta_comune/core/persistence/document_lock.dart';
 import 'package:flutter/foundation.dart';
 
 import 'dart:convert';
@@ -12,8 +13,7 @@ import 'package:fanta_comune/features/profile/domain/perspective_role.dart';
 class AppPrefs extends ChangeNotifier {
   /// Crea un'istanza usando le [SharedPreferences] già disponibili.
   AppPrefs(this._prefs, {LocalDataStore? dataStore}) {
-    final key =
-        'proposal_local_data_v1:${base64Url.encode(utf8.encode(browserNamespace()))}';
+    final key = kIsWeb ? _isolatedKey : _legacyKey;
     localData =
         dataStore ??
         LocalDataStore(
@@ -21,7 +21,10 @@ class AppPrefs extends ChangeNotifier {
             _prefs,
             resetKeyPrefixes: {'fantasy_receipt_'},
             resetKeys: {
-              key,
+              // Never remove the cutover marker. Reset replaces the isolated
+              // document with an empty generation under the same lock.
+              _legacyKey,
+              if (kIsWeb) 'user_id',
               _motionDemoKey,
               _municipalityKey,
               _cynicOnboardingKey,
@@ -51,7 +54,11 @@ class AppPrefs extends ChangeNotifier {
   static const _cynicOnboardingKey = 'has_seen_cynic_onboarding';
   static const _warmWelcomeKey = 'has_seen_warm_welcome';
   static const _lastSuggestedAtKey = 'last_suggested_at_millis';
-  static const _userIdKey = 'user_id';
+  static const _userIdKey = kIsWeb ? 'sentinella_user_v3' : 'user_id';
+  static String get _suffix =>
+      base64Url.encode(utf8.encode(browserNamespace()));
+  static String get _legacyKey => 'proposal_local_data_v1:$_suffix';
+  static String get _isolatedKey => 'proposal_local_data_v3:$_suffix';
   static const _activePerspectiveKey = 'active_perspective';
   static const _perspectiveChangesKey = 'perspective_changes_count';
   static const _lastSeenTurnIdKey = 'last_seen_turn_id';
@@ -61,13 +68,48 @@ class AppPrefs extends ChangeNotifier {
 
   /// Inizializza le preferenze condivise e restituisce il wrapper.
   static Future<AppPrefs> init() async {
+    return kIsWeb ? withDocumentLock(_initialize) : _initialize();
+  }
+
+  static Future<AppPrefs> _initialize() async {
     final prefs = await SharedPreferences.getInstance();
+    if (kIsWeb) {
+      await prefs.reload();
+    }
     final existingUserId = prefs.getString(_userIdKey);
     if (existingUserId == null || existingUserId.isEmpty) {
-      if (!await prefs.setString(_userIdKey, 'user_${newLocalId()}'))
+      final legacyId = kIsWeb && !prefs.containsKey(_isolatedKey)
+          ? prefs.getString('user_id')
+          : null;
+      if (!await prefs.setString(
+        _userIdKey,
+        legacyId != null && legacyId.isNotEmpty
+            ? legacyId
+            : 'user_${newLocalId()}',
+      )) {
         throw const LocalDataWriteException();
+      }
     }
-    return AppPrefs(prefs);
+    if (kIsWeb) await adoptArchiveLocked(prefs, _legacyKey, _isolatedKey);
+    final app = AppPrefs(prefs);
+    if (kIsWeb) await app.localData.initializeLocked();
+    return app;
+  }
+
+  /// One-way snapshot under the bootstrap Web Lock. The destination itself
+  /// is the marker, including after reset. Never fall back on parse failure.
+  /// Copy the original bytes so malformed entries remain recoverable.
+  @visibleForTesting
+  static Future<void> adoptArchiveLocked(
+    SharedPreferences prefs,
+    String legacy,
+    String isolated,
+  ) async {
+    if (prefs.containsKey(isolated)) return;
+    final snapshot = prefs.getString(legacy);
+    if (snapshot != null && !await prefs.setString(isolated, snapshot)) {
+      throw const LocalDataWriteException();
+    }
   }
 
   /// Indica se l'utente ha attivato la demo di motion.
@@ -264,9 +306,12 @@ class AppPrefs extends ChangeNotifier {
   }
 
   Future<void> _resetLocalData() async {
-    await localData.reset();
-    await _checkedWrite(
-      () => _prefs.setString(_userIdKey, 'user_${newLocalId()}'),
+    await localData.reset(
+      afterClear: () async {
+        if (!await _prefs.setString(_userIdKey, 'user_${newLocalId()}')) {
+          throw const LocalDataWriteException();
+        }
+      },
     );
     notifyListeners();
   }

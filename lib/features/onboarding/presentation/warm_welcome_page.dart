@@ -1,3 +1,4 @@
+import 'package:fanta_comune/core/config/app_config.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -102,6 +103,12 @@ class _WarmWelcomePageState extends State<WarmWelcomePage> {
                   child: step == null
                       ? _WelcomeLanding(
                           onEnter: _skipWelcome,
+                          onWatch:
+                              context.read<AppConfig?>()?.gameDataSource ==
+                                      GameDataSource.mock &&
+                                  !context.read<AppConfig>().fantasyModeEnabled
+                              ? () => _completeAndGo('/home?focus=sentinella')
+                              : null,
                           onTutorial: _startTutorial,
                           onProfile: () => _completeAndGo('/profile'),
                         )
@@ -135,11 +142,13 @@ class _WarmWelcomePageState extends State<WarmWelcomePage> {
 class _WelcomeLanding extends StatelessWidget {
   const _WelcomeLanding({
     required this.onEnter,
+    required this.onWatch,
     required this.onTutorial,
     required this.onProfile,
   });
 
   final VoidCallback onEnter;
+  final VoidCallback? onWatch;
   final VoidCallback onTutorial;
   final VoidCallback onProfile;
 
@@ -197,6 +206,15 @@ class _WelcomeLanding extends StatelessWidget {
           onTap: onEnter,
         ),
         const SizedBox(height: AppTokens.s8),
+        if (onWatch != null) ...[
+          _WelcomeAction(
+            title: 'Sentinella di zona',
+            subtitle: 'Segui i casi demo e ritrova i riscontri locali, senza fare previsioni.',
+            icon: AppAssets.navProfile,
+            onTap: onWatch!,
+          ),
+          const SizedBox(height: AppTokens.s8),
+        ],
         _WelcomeAction(
           title: VenialCopy.welcomeTutorialTitle,
           subtitle: VenialCopy.welcomeTutorialSubtitle,
