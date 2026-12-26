@@ -15,6 +15,40 @@ void main() {
   }
 
   tearDown(() => prefs.dispose());
+  for (final following in [true, false]) {
+    test(
+      'Concurrent first simulation is idempotent, following $following',
+      () async {
+        await init();
+        var calls = 0;
+        final store = WatchStore(
+          prefs.localData,
+          prefs.userId,
+          'demo',
+          'problem-1',
+          clock: () => DateTime.utc(2026, 1, 1, 0, 0, ++calls),
+        );
+        if (following) await store.follow(true);
+        expect(store.state.reportAt, isNull);
+        await Future.wait([store.simulateReport(), store.simulateReport()]);
+        expect(calls, 1);
+        expect(
+          store.state.reportAt!.toUtc(),
+          DateTime.utc(2026, 1, 1, 0, 0, 1),
+        );
+        expect(store.state.following, following);
+        expect(store.state.unread, following);
+        await store.follow(false);
+        await store.follow(true);
+        expect(store.state.unread, following);
+        await store.markRead();
+        await store.simulateReport();
+        expect(calls, 1);
+        expect(store.state.unread, isFalse);
+      },
+    );
+  }
+
   test('A local observation never authorizes its own report', () async {
     await init();
     final store = WatchStore(
@@ -24,11 +58,14 @@ void main() {
       'problem-1',
     );
     await store.observe(Observation.changed);
-    await store.simulateReport();
     expect(store.state.reportAt, isNull);
+    await store.simulateReport();
+    expect(store.state.reportAt, isNotNull);
+    expect(store.state.following, isFalse);
+    expect(store.state.unread, isFalse);
     await store.follow(true);
-    await Future.wait([store.simulateReport(), store.simulateReport()]);
-    expect(store.state.unread, isTrue);
+    expect(store.state.unread, isFalse);
+    expect(store.state.read, isTrue);
     final stamp = store.state.reportAt;
     await store.markRead();
     await store.simulateReport();
@@ -49,6 +86,62 @@ void main() {
       throwsA(isA<LocalDataResetException>()),
     );
   });
+
+  testWidgets(
+    'Optional observation, local summary and independent simulation',
+    (tester) async {
+      await init();
+      final request = MockGameRepository().listProblems('demo');
+      await tester.pump(const Duration(seconds: 2));
+      final problems = await request;
+      Future<void> open() async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: WatchPanel(prefs: prefs, problems: problems),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> tap(String label) async {
+        final target = find.text(label).first;
+        await tester.ensureVisible(target);
+        await tester.pumpAndSettle();
+        await tester.tap(target);
+        await tester.pumpAndSettle();
+      }
+
+      await open();
+      expect(find.textContaining('circa 2 minuti'), findsOneWidget);
+      await tap('Centro · Buche in strada');
+      expect(find.textContaining('Osservazione facoltativa'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('Simula un riscontro')).dy,
+        greaterThan(tester.getBottomLeft(find.text('Non verificabile')).dy),
+      );
+      await tap('Situazione cambiata');
+      expect(find.textContaining('Dopo ·'), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+      await open();
+      expect(
+        find.text('Osservazione locale · Situazione cambiata'),
+        findsOneWidget,
+      );
+      await tap('Quartiere Nord · Illuminazione scarsa');
+      await tap('Simula un riscontro');
+      expect(find.text(demoReports['problem-2']!), findsOneWidget);
+      expect(find.text('Segui'), findsOneWidget);
+      expect(find.textContaining('Seguiti:'), findsNothing);
+      expect(find.text('Riconferma adesso'), findsNothing);
+      await tap('Segui');
+      expect(find.text('Seguiti: 1 · Novità da leggere: 0'), findsOneWidget);
+      expect(find.text('Segna come letto'), findsNothing);
+    },
+  );
 
   testWidgets('Narrow screen: follow, contribute, return, read, unfollow', (
     tester,
@@ -89,16 +182,25 @@ void main() {
 
     await open();
     await tap('Centro · Buche in strada');
+    expect(find.textContaining('senza transenne'), findsOneWidget);
+    expect(find.textContaining('Dopo ·'), findsNothing);
     await tap('Segui');
+    expect(find.textContaining('Osserva la scena'), findsOneWidget);
     await tap('Ancora presente');
     expect(find.textContaining('Non verificata.'), findsOneWidget);
+    expect(find.textContaining('Osservazione salvata'), findsOneWidget);
     await tap('Simula un riscontro');
     await tester.pumpWidget(const SizedBox());
     await open();
     expect(find.text('Nuovo riscontro demo'), findsOneWidget);
     await tap('Centro · Buche in strada');
     expect(find.text(demoReports['problem-1']!), findsOneWidget);
+    expect(find.text('Prima · Demo'), findsOneWidget);
+    expect(find.textContaining('Dopo · Verifica simulata'), findsOneWidget);
+    expect(find.textContaining('Non verificata.'), findsOneWidget);
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     await tap('Segna come letto');
+    expect(find.textContaining('Rivedi il confronto'), findsOneWidget);
     expect(find.text('Seguiti: 1 · Novità da leggere: 0'), findsOneWidget);
     await tap('Non seguire più');
     expect(find.text('Segui'), findsOneWidget);
