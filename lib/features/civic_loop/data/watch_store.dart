@@ -141,13 +141,17 @@ class WatchStore {
   }, expectedEpoch: epoch);
 
   Future<void> simulateReport() => _change(
-    (s) => !s.following || s.reportAt != null
+    (s) => s.reportAt != null
         ? s
         : WatchState(
-            following: true,
+            following: s.following,
             observation: s.observation,
             observedAt: s.observedAt,
             reportAt: clock(),
+            // A preview outside the watch list is already shown inline.
+            // Never infer this on follow: an existing unread report may
+            // have arrived while the case was followed in another tab.
+            read: !s.following,
           ),
   );
 

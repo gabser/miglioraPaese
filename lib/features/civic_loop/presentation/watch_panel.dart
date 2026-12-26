@@ -65,7 +65,7 @@ class WatchPanel extends StatelessWidget {
                   ),
                   const SizedBox(height: AppTokens.s8),
                   const Text(
-                    'Demo locale · Scegli una zona e segui i cambiamenti. Nessun invio al Comune o punto in classifica.',
+                    'Demo locale · Missione di circa 2 minuti. Apri un caso e confronta le scene. Seguilo se vuoi ritrovarlo tra i seguiti. Nessun invio al Comune o punto in classifica.',
                   ),
                   if (followed > 0)
                     Semantics(
@@ -201,6 +201,13 @@ class _CaseTileState extends State<_CaseTile> {
     final theme = Theme.of(context);
     Text action(String label) =>
         Text(label, semanticsLabel: '$label, ${p.title}, ${p.zoneName}');
+    final scene = switch (p.id) {
+      'problem-1' => 'Nella scena la buca è aperta, senza transenne.',
+      'problem-2' => 'Nella scena tre lampioni sono spenti.',
+      'problem-3' =>
+        'Nella scena i cassonetti sono pieni e ci sono sacchi a terra.',
+      _ => p.title,
+    };
     return ExpansionTile(
       tilePadding: EdgeInsets.zero,
       childrenPadding: const EdgeInsets.only(bottom: AppTokens.s16),
@@ -214,10 +221,24 @@ class _CaseTileState extends State<_CaseTile> {
         s.unread
             ? 'Nuovo riscontro demo'
             : s.following
-            ? 'Seguito · ${s.read ? "Riscontro letto" : "In attesa di riscontro"}'
+            ? s.read
+                  ? 'Riscontro letto · Rivedi il confronto'
+                  : s.observation == null
+                  ? 'Seguito · Osserva la scena demo'
+                  : 'Osservazione salvata · Simula un riscontro'
+            : s.observation != null
+            ? 'Osservazione locale · ${s.observation!.label}'
+            : s.reportAt != null
+            ? 'Rivedi il confronto demo'
             : 'Apri la scheda',
       ),
       children: [
+        Text(
+          s.reportAt == null ? 'Scena iniziale · Demo' : 'Prima · Demo',
+          style: theme.textTheme.titleMedium,
+        ),
+        Text(scene),
+        const SizedBox(height: AppTokens.s8),
         Wrap(
           spacing: AppTokens.s8,
           crossAxisAlignment: WrapCrossAlignment.center,
@@ -229,41 +250,16 @@ class _CaseTileState extends State<_CaseTile> {
               icon: Icon(s.following ? Icons.bookmark : Icons.bookmark_outline),
               label: action(s.following ? 'Non seguire più' : 'Segui'),
             ),
-            if (s.following && s.reportAt == null)
-              TextButton(
-                onPressed: busy ? null : () => save(store.simulateReport),
-                child: action('Simula un riscontro'),
-              ),
           ],
         ),
         const SizedBox(height: AppTokens.s8),
-        if (s.reportAt != null) ...[
-          Text(
-            'Verifica simulata · ${stamp(s.reportAt!)}',
-            style: theme.textTheme.titleMedium,
-          ),
-          Text(demoReports[p.id]!),
-          const Text(
-            'Fonte di esempio: sopralluogo del gruppo di zona. Nessuna conferma ufficiale.',
-          ),
-          if (s.unread)
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton(
-                onPressed: busy ? null : () => save(store.markRead),
-                child: action('Segna come letto'),
-              ),
-            ),
-        ] else
-          Text(
-            s.following
-                ? 'Torna qui per leggere le novità. In questa demo arrivano solo se le simuli.'
-                : 'Nessun riscontro. Segui il caso per provare un aggiornamento.',
-          ),
         const Divider(),
-        Text('Cosa hai osservato adesso?', style: theme.textTheme.titleMedium),
+        Text(
+          'La situazione è cambiata rispetto alla scena iniziale?',
+          style: theme.textTheme.titleMedium,
+        ),
         const Text(
-          'Usa solo esempi. La scelta sostituisce la precedente su questo dispositivo.',
+          'Osservazione facoltativa. Immagina un secondo passaggio sul posto. Se mancano indizi, scegli «Non verificabile». La scelta sostituisce la precedente su questo dispositivo.',
         ),
         Wrap(
           spacing: AppTokens.s8,
@@ -299,6 +295,33 @@ class _CaseTileState extends State<_CaseTile> {
                 : () => save(() => store.reconfirm(s.observedAt!)),
             child: action('Riconferma adesso'),
           ),
+        const Divider(),
+        if (s.reportAt != null) ...[
+          Text(
+            'Dopo · Verifica simulata · ${stamp(s.reportAt!)}',
+            style: theme.textTheme.titleMedium,
+          ),
+          Text(demoReports[p.id]!),
+          const Text(
+            'Fonte di esempio: sopralluogo del gruppo di zona. Nessuna conferma ufficiale.',
+          ),
+          if (s.unread)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(
+                onPressed: busy ? null : () => save(store.markRead),
+                child: action('Segna come letto'),
+              ),
+            ),
+        ] else ...[
+          const Text(
+            'Puoi saltare l’osservazione. Il riscontro demo è indipendente dalla tua scelta.',
+          ),
+          TextButton(
+            onPressed: busy ? null : () => save(store.simulateReport),
+            child: action('Simula un riscontro'),
+          ),
+        ],
         if (error != null)
           Semantics(
             liveRegion: true,
