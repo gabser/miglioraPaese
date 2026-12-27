@@ -1,5 +1,6 @@
 """Run from repo root after building with --no-web-resources-cdn, using Playwright and Chromium."""
 from functools import partial
+from offline_browser import ARGS
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import re
@@ -281,8 +282,7 @@ with TemporaryDirectory() as root, sync_playwright() as api:
         Thread(target=server.serve_forever, daemon=True).start()
         browser = api.chromium.launch(
             executable_path=environ.get("CHROMIUM_BIN"),
-            args=["--disable-background-networking", "--disable-sync",
-                  "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1"],
+            args=ARGS,
         )
         try:
             for width in (390, 1440):

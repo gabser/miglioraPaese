@@ -191,6 +191,38 @@ class LocalDataStore extends ChangeNotifier {
     return _clone(_entries[entryKey]);
   }
 
+  // Opt-in sentinel for a key with no value AND no version history.
+  // Existing callers keep their null semantics, including draft deletions.
+  Object? _snapshot(String key, Object? neverWritten) =>
+      !_entries.containsKey(key) && !_versions.containsKey(key)
+      ? neverWritten
+      : _clone(_entries[key]);
+
+  /// Explicitly adopt one record under the document lock. Never rebase
+  /// unrelated drafts, which must retain their conflict checks.
+  Future<Object?> refreshEntry(
+    String entryKey, {
+    required int expectedEpoch,
+    Object? neverWritten,
+  }) => run(() {
+    _checkReadable();
+    final disk = _locked;
+    if (disk != null) {
+      final version = disk._versions[entryKey];
+      if (version == null) {
+        _versions.remove(entryKey);
+      } else {
+        _versions[entryKey] = version;
+      }
+      if (disk._entries.containsKey(entryKey)) {
+        _entries[entryKey] = disk.read(entryKey);
+      } else {
+        _entries.remove(entryKey);
+      }
+    }
+    return _snapshot(entryKey, neverWritten);
+  }, expectedEpoch: expectedEpoch);
+
   /// Captures the epoch when called, rather than when the queued task starts.
   Future<T> run<T>(FutureOr<T> Function() action, {int? expectedEpoch}) {
     final capturedEpoch = expectedEpoch ?? _epoch;
@@ -234,6 +266,7 @@ class LocalDataStore extends ChangeNotifier {
     String entryKey,
     LocalDataMutation<T> Function(Object?) update, {
     int? expectedEpoch,
+    Object? neverWritten,
   }) {
     final capturedEpoch = expectedEpoch ?? _epoch;
     return run(() async {
@@ -244,7 +277,7 @@ class LocalDataStore extends ChangeNotifier {
       if (disk._versions[entryKey] != _versions[entryKey]) {
         throw const LocalDataConflictException();
       }
-      final mutation = update(_clone(disk._entries[entryKey]));
+      final mutation = update(disk._snapshot(entryKey, neverWritten));
       final next = Map<String, Object?>.from(disk._entries);
       if (mutation.value == null) {
         next.remove(entryKey);
