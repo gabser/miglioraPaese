@@ -7,13 +7,24 @@ import 'package:fanta_comune/core/widgets/fc_widgets.dart';
 import 'package:fanta_comune/features/civic_loop/data/watch_store.dart';
 import 'package:fanta_comune/features/game/domain/problem.dart';
 
-class WatchPanel extends StatelessWidget {
+import 'pulse_page.dart';
+
+class WatchPanel extends StatefulWidget {
   const WatchPanel({super.key, required this.prefs, required this.problems});
   final AppPrefs prefs;
   final List<Problem> problems;
 
   @override
+  State<WatchPanel> createState() => _PanelState();
+}
+
+class _PanelState extends State<WatchPanel> {
+  final anchors = <String, GlobalKey<_CaseTileState>>{};
+  Object? scope;
+
+  @override
   Widget build(BuildContext context) {
+    final prefs = widget.prefs, problems = widget.problems;
     final cases = problems.where((p) => demoReports.containsKey(p.id)).toList();
     if (cases.isEmpty) return const SizedBox.shrink();
     return ListenableBuilder(
@@ -29,6 +40,11 @@ class WatchPanel extends StatelessWidget {
               p.id,
             ),
         };
+        final generation = (stores.values.first.key, stores.values.first.epoch);
+        if (scope != generation) {
+          anchors.clear();
+          scope = generation;
+        }
         final states = <String, WatchState>{};
         try {
           for (final entry in stores.entries) {
@@ -80,11 +96,41 @@ class WatchPanel extends StatelessWidget {
                       _Recovery(problem: p, store: stores[p.id]!)
                     else
                       _CaseTile(
-                        key: ValueKey((stores[p.id]!.key, stores[p.id]!.epoch)),
+                        key: anchors.putIfAbsent(
+                          p.id,
+                          () => GlobalKey<_CaseTileState>(),
+                        ),
                         problem: p,
                         store: stores[p.id]!,
                         state: states[p.id]!,
                       ),
+                  OutlinedButton.icon(
+                    style: pulseAction(context),
+                    icon: const Icon(Icons.insights),
+                    label: const Text('Il polso del paese'),
+                    onPressed: () async {
+                      final id = await Navigator.of(context).push<String>(
+                        MaterialPageRoute(
+                          builder: (_) => PulsePage(
+                            cases
+                                .where((p) => states.containsKey(p.id))
+                                .toList(),
+                            storage: prefs.localData,
+                          ),
+                        ),
+                      );
+                      if (!mounted || id == null) return;
+                      if (scope != generation) return;
+                      final key = anchors[id];
+                      key?.currentState?.controller.expand();
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        final anchor = key?.currentContext;
+                        if (anchor != null && anchor.mounted) {
+                          Scrollable.ensureVisible(anchor, alignment: 0.12);
+                        }
+                      });
+                    },
+                  ),
                 ],
               ),
             ),
@@ -166,6 +212,13 @@ class _CaseTile extends StatefulWidget {
 }
 
 class _CaseTileState extends State<_CaseTile> {
+  final controller = ExpansibleController();
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
+  }
+
   bool busy = false;
   String? error;
 
@@ -209,6 +262,7 @@ class _CaseTileState extends State<_CaseTile> {
       _ => p.title,
     };
     return ExpansionTile(
+      controller: controller,
       tilePadding: EdgeInsets.zero,
       childrenPadding: const EdgeInsets.only(bottom: AppTokens.s16),
       expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
@@ -268,6 +322,7 @@ class _CaseTileState extends State<_CaseTile> {
               Semantics(
                 selected: s.observation == value,
                 child: OutlinedButton.icon(
+                  style: pulseAction(context),
                   icon: Icon(
                     s.observation == value
                         ? Icons.check_circle
