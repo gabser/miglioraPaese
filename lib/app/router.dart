@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:fanta_comune/features/civic_loop/presentation/field_guide.dart';
 import 'package:fanta_comune/features/next_problems/presentation/proposal_receipt_page.dart';
 import 'package:fanta_comune/features/next_problems/presentation/proposal_detail_page.dart';
 import 'package:fanta_comune/features/next_problems/domain/proposal_route_context.dart';
@@ -173,6 +175,14 @@ GoRouter buildRouter(AppPrefs appPrefs, AppConfig config) {
             routes: [
               GoRoute(
                 path: '/home',
+                routes: [
+                  if (kIsWeb && config.gameDataSource == GameDataSource.mock)
+                    GoRoute(
+                      path: 'guide',
+                      builder: (_, state) =>
+                          FieldGuide.routed(state.uri, state.extra),
+                    ),
+                ],
                 builder: (context, state) => HomePage(
                   watchFirst:
                       state.uri.queryParameters['focus'] == 'sentinella',

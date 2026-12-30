@@ -42,7 +42,11 @@ class HomePage extends StatelessWidget {
                 data.activationState == MunicipalityActivationState.active &&
                 context.read<AppConfig?>()?.gameDataSource ==
                     GameDataSource.mock
-            ? WatchPanel(prefs: prefs, problems: data.problems)
+            ? WatchPanel(
+                prefs: prefs,
+                problems: data.problems,
+                initiallyExpanded: watchFirst,
+              )
             : null;
 
         final guided =
@@ -60,7 +64,7 @@ class HomePage extends StatelessWidget {
                 const SizedBox(height: AppTokens.s8),
                 if (guided)
                   panel
-                else ...[
+                else if (snapshot.connectionState == ConnectionState.done) ...[
                   if (watchFirst && panel != null) panel,
                   Text(
                     'Gioco delle previsioni',
@@ -98,7 +102,13 @@ class HomePage extends StatelessWidget {
                       ),
                     ),
                   )
-                else if (data != null)
+                else if (guided)
+                  ExpansionTile(
+                    title: const Text('Riepilogo del gioco'),
+                    children: [_HomeDashboard(data: data)],
+                  )
+                else if (data != null &&
+                    snapshot.connectionState == ConnectionState.done)
                   _HomeDashboard(data: data),
               ],
             ),

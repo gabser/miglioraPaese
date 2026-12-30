@@ -1,3 +1,8 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:go_router/go_router.dart';
+
+import 'guide_back.dart' if (dart.library.js_interop) 'guide_back_web.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -68,37 +73,135 @@ const _scenes = [
 
 /// Fictional walkthrough. No repository, storage or game state.
 class FieldGuide extends StatefulWidget {
-  const FieldGuide({super.key});
+  const FieldGuide({super.key}) : route = null, depth = 0, outcome = null;
+  FieldGuide.routed(Uri uri, Object? extra)
+    : route = uri,
+      depth = extra is Map && extra['depth'] is int
+          ? (extra['depth'] as int).clamp(0, 5)
+          : 0,
+      outcome = extra is Map && extra['choice'] is int
+          ? extra['choice'] as int
+          : null,
+      super(key: ValueKey(uri));
+  final Uri? route;
+  final int depth;
+  final int? outcome;
+  static const path = '/home/guide';
+  static void open(BuildContext context) {
+    if (kIsWeb) {
+      context.go(path, extra: {'depth': 1});
+    } else {
+      Navigator.of(context)
+          .push<void>(MaterialPageRoute(builder: (_) => const FieldGuide()));
+    }
+  }
+
   @override
   State<FieldGuide> createState() => _GuideState();
 }
 
 class _GuideState extends State<FieldGuide> {
+  final titleFocus = FocusNode(
+    debugLabel: 'Guide heading',
+    skipTraversal: true,
+  );
+  @override
+  void dispose() {
+    titleFocus.dispose();
+    super.dispose();
+  }
+
+  void focusHeading() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) titleFocus.requestFocus();
+    });
+  }
+
   int step = 0;
   _Scene? scene;
   String? result;
-  void back() {
-    if (step == 0) {
+  static const outcomes = [
+    'Chiuderesti il caso dopo la verifica.',
+    'Chiederesti di riaprire il caso spiegando cosa resta da fare.',
+    'Il caso rimarrebbe in attesa di verifica.',
+  ];
+  @override
+  void initState() {
+    super.initState();
+    focusHeading();
+    final query = widget.route?.queryParameters;
+    if (query == null) return;
+    scene = _scenes.where((s) => s.key == query['case']).firstOrNull;
+    if (scene == null) return;
+    step = (int.tryParse(query['step'] ?? '') ?? 1).clamp(1, 4);
+    if (step == 4) {
+      final choice = widget.outcome;
+      if (choice == null || choice < 0 || choice >= outcomes.length) {
+        step = 3;
+      } else {
+        result = outcomes[choice];
+      }
+    }
+  }
+
+  String location(int index, _Scene? current) => index == 0
+      ? FieldGuide.path
+      : '${FieldGuide.path}?case=${current!.key}&step=$index';
+  void advance(_Scene current, [int? choice]) {
+    if (widget.route != null) {
+      context.go(
+        location(step + 1, current),
+        extra: {
+          'depth': widget.depth + 1,
+          if (choice != null) 'choice': choice,
+        },
+      );
+      return;
+    }
+    setState(() {
+      focusHeading();
+      scene = current;
+      result = choice == null ? null : outcomes[choice];
+      step++;
+    });
+  }
+
+  // Never infer how far to travel from user-editable URL parameters.
+  // A direct link has no owned history, so replace just its current entry.
+  void retreat(int target) {
+    if (widget.route != null) {
+      final distance = step - target;
+      if (distance <= widget.depth) {
+        moveInHistory(-distance);
+      } else {
+        Router.neglect(
+          context,
+          () => context.go(target < 0 ? '/home' : location(target, scene)),
+        );
+      }
+      return;
+    }
+    if (target < 0) {
       Navigator.pop(context);
       return;
     }
     setState(() {
-      step--;
+      focusHeading();
+      step = target;
       result = null;
     });
   }
 
-  Widget next(String label, [String? outcome]) => FilledButton(
+  void back() => retreat(step - 1);
+
+  Widget next(String label, [int? outcome]) => FilledButton(
     style: FilledButton.styleFrom(
       backgroundColor: const Color(0xff193c95),
       foregroundColor: Colors.white,
       visualDensity: VisualDensity.standard,
       minimumSize: const Size(48, 52),
     ),
-    onPressed: () => setState(() {
-      result = outcome;
-      step++;
-    }),
+    onPressed: () => advance(scene!, outcome),
     child: Text(label, textAlign: TextAlign.center),
   );
 
@@ -122,16 +225,13 @@ class _GuideState extends State<FieldGuide> {
       Text(s.reply, style: theme.titleLarge),
       const Text('Una risposta non basta per chiudere il caso.'),
       Text(s.check),
-      next('Soluzione verificata', 'Chiuderesti il caso dopo la verifica.'),
-      next(
-        'Il problema resta',
-        'Chiederesti di riaprire il caso spiegando cosa resta da fare.',
-      ),
-      next('Non posso verificare', 'Il caso rimarrebbe in attesa di verifica.'),
+      next('Soluzione verificata', 0),
+      next('Il problema resta', 1),
+      next('Non posso verificare', 2),
     ] else ...[
       Text(result!, style: theme.titleMedium),
       const Text(
-        'Questa è un’esercitazione. Nessun invio al Comune. Nessuna scelta salvata e nessun punto assegnato.',
+        'Questa è un’esercitazione. Nessun invio al Comune. Nessun punto assegnato.',
       ),
       const Text(
         'Per un invio reale servirebbero un ufficio incaricato e un canale per ricevere risposte. Per ora consulta i canali ufficiali del tuo Comune.',
@@ -142,11 +242,7 @@ class _GuideState extends State<FieldGuide> {
           visualDensity: VisualDensity.standard,
           minimumSize: const Size(48, 52),
         ),
-        onPressed: () => setState(() {
-          scene = null;
-          step = 0;
-          result = null;
-        }),
+        onPressed: () => retreat(0),
         child: const Text('Prova un altro esempio'),
       ),
     ],
@@ -175,14 +271,21 @@ class _GuideState extends State<FieldGuide> {
             onPressed: back,
             icon: const BackButtonIcon(),
           ),
-          title: const FittedBox(child: Text('DEMO · Nessun invio')),
+          title:
+              MediaQuery.textScalerOf(context).scale(16) > 20 ||
+                  MediaQuery.sizeOf(context).width < 360
+              ? const Text(
+                  'DEMO',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                )
+              : const FittedBox(child: Text('DEMO · Nessun invio')),
           actions: [
             TextButton(
               style: TextButton.styleFrom(
                 visualDensity: VisualDensity.standard,
                 foregroundColor: Theme.of(context).colorScheme.onSurface,
               ),
-              onPressed: () => Navigator.pop(context),
+              onPressed: () => retreat(-1),
               child: const Text('Esci'),
             ),
           ],
@@ -199,13 +302,16 @@ class _GuideState extends State<FieldGuide> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: 12,
                   children: [
-                    Semantics(
-                      header: true,
-                      liveRegion: true,
-                      child: Text(
-                        heading,
-                        style: theme.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.w800,
+                    Focus(
+                      focusNode: titleFocus,
+                      child: Semantics(
+                        header: true,
+                        liveRegion: true,
+                        child: Text(
+                          heading,
+                          style: theme.headlineSmall?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
                       ),
                     ),
@@ -225,10 +331,7 @@ class _GuideState extends State<FieldGuide> {
                               borderRadius: BorderRadius.circular(14),
                             ),
                           ),
-                          onPressed: () => setState(() {
-                            scene = s;
-                            step = 1;
-                          }),
+                          onPressed: () => advance(s),
                           child: Row(
                             children: [
                               s.picture(72),

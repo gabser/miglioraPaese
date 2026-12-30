@@ -24,7 +24,7 @@ void main() {
                   MaterialPageRoute(
                     builder: (_) => MediaQuery(
                       data: MediaQuery.of(context)
-                          .copyWith(textScaler: TextScaler.linear(1.6)),
+                          .copyWith(textScaler: const TextScaler.linear(2)),
                       child: const FieldGuide(),
                     ),
                   ),
@@ -46,11 +46,15 @@ void main() {
 
       await tap('Apri');
       await tap(scene);
+      expect(FocusManager.instance.primaryFocus?.debugLabel, 'Guide heading');
+      expect(find.text('DEMO'), findsOneWidget);
       await tap('Controlla i casi esistenti');
+      expect(FocusManager.instance.primaryFocus?.debugLabel, 'Guide heading');
       await t.binding.handlePopRoute();
       await t.pumpAndSettle();
       expect(find.text('Osserva in sicurezza'), findsOneWidget);
       await tap('Controlla i casi esistenti');
+      expect(FocusManager.instance.primaryFocus?.debugLabel, 'Guide heading');
       await tap('Simula la risposta');
       for (final outcome in [
         'Soluzione verificata',

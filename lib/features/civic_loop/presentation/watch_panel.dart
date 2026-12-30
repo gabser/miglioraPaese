@@ -12,7 +12,13 @@ import 'pulse_page.dart';
 import 'field_guide.dart';
 
 class WatchPanel extends StatefulWidget {
-  const WatchPanel({super.key, required this.prefs, required this.problems});
+  const WatchPanel({
+    super.key,
+    required this.prefs,
+    required this.problems,
+    this.initiallyExpanded = false,
+  });
+  final bool initiallyExpanded;
   final AppPrefs prefs;
   final List<Problem> problems;
 
@@ -32,6 +38,13 @@ class _PanelState extends State<WatchPanel> {
 
     return 'Problemi aperti · Demo 2026\nFebbraio ${open(2)} · Marzo ${open(3)}';
   }();
+
+  final missions = ExpansibleController();
+  @override
+  void dispose() {
+    missions.dispose();
+    super.dispose();
+  }
 
   final anchors = <String, GlobalKey<_CaseTileState>>{};
   Object? scope;
@@ -105,9 +118,7 @@ class _PanelState extends State<WatchPanel> {
                     ),
                     icon: const Icon(Icons.visibility_outlined),
                     label: const Text('Ho visto un problema'),
-                    onPressed: () => Navigator.of(context).push<void>(
-                      MaterialPageRoute(builder: (_) => const FieldGuide()),
-                    ),
+                    onPressed: () => FieldGuide.open(context),
                   ),
                   const SizedBox(height: 4),
                   const Text('Prova guidata in tre passi, senza punti.'),
@@ -129,6 +140,7 @@ class _PanelState extends State<WatchPanel> {
                       );
                       if (!mounted || id == null) return;
                       if (scope != generation) return;
+                      missions.expand();
                       final key = anchors[id];
                       key?.currentState?.controller.expand();
                       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -142,38 +154,39 @@ class _PanelState extends State<WatchPanel> {
                   const SizedBox(height: 8),
                   Text(_pulsePreview),
                   const Divider(height: 30),
-                  Semantics(
-                    header: true,
-                    child: Text(
-                      'Sentinella di zona',
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-                  ),
-                  const SizedBox(height: AppTokens.s8),
-                  const Text(
-                    'Demo locale · Missione di circa 2 minuti. Apri un caso e confronta le scene. Seguilo se vuoi ritrovarlo tra i seguiti. Nessun invio al Comune o punto in classifica.',
-                  ),
-                  if (followed > 0)
-                    Semantics(
-                      liveRegion: true,
-                      child: Text(
-                        'Seguiti: $followed · Novità da leggere: $unread',
-                        style: Theme.of(context).textTheme.titleSmall,
+                  ExpansionTile(
+                    controller: missions,
+                    maintainState: true,
+                    initiallyExpanded: widget.initiallyExpanded,
+                    tilePadding: EdgeInsets.zero,
+                    title: const Text('Sentinella di zona'),
+                    subtitle: followed == 0
+                        ? null
+                        : Semantics(
+                            liveRegion: true,
+                            child: Text(
+                              'Seguiti: $followed · Novità da leggere: $unread',
+                            ),
+                          ),
+                    children: [
+                      const Text(
+                        'Demo locale · Missione di circa 2 minuti. Apri un caso e confronta le scene. Seguilo se vuoi ritrovarlo tra i seguiti. Nessun invio al Comune o punto in classifica.',
                       ),
-                    ),
-                  for (final p in cases)
-                    if (!states.containsKey(p.id))
-                      _Recovery(problem: p, store: stores[p.id]!)
-                    else
-                      _CaseTile(
-                        key: anchors.putIfAbsent(
-                          p.id,
-                          () => GlobalKey<_CaseTileState>(),
-                        ),
-                        problem: p,
-                        store: stores[p.id]!,
-                        state: states[p.id]!,
-                      ),
+                      for (final p in cases)
+                        if (!states.containsKey(p.id))
+                          _Recovery(problem: p, store: stores[p.id]!)
+                        else
+                          _CaseTile(
+                            key: anchors.putIfAbsent(
+                              p.id,
+                              () => GlobalKey<_CaseTileState>(),
+                            ),
+                            problem: p,
+                            store: stores[p.id]!,
+                            state: states[p.id]!,
+                          ),
+                    ],
+                  ),
                 ],
               ),
             ),
