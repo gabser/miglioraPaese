@@ -1,3 +1,5 @@
+import 'local_context_line.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../../core/persistence/local_data_store.dart';
@@ -24,8 +26,9 @@ ButtonStyle pulseAction(BuildContext context) =>
     );
 
 class PulsePage extends StatefulWidget {
-  const PulsePage(this.cases, {super.key, this.storage});
+  const PulsePage(this.cases, {super.key, this.storage, this.municipalityId});
   final List<Problem> cases;
+  final String? municipalityId;
   final LocalDataStore? storage;
   @override
   State<PulsePage> createState() => _PulsePageState();
@@ -466,6 +469,7 @@ class _PulsePageState extends State<PulsePage> {
                     ),
                   ),
                   const SizedBox(height: 12),
+                  LocalContextLine(widget.municipalityId),
                   if (series.isEmpty)
                     Semantics(
                       liveRegion: true,
