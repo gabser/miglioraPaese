@@ -20,7 +20,7 @@ void main() {
     await pumpRoutingFrame(tester);
     await tester.pump(const Duration(seconds: 2));
 
-    expect(find.text('Gioca il turno'), findsOneWidget);
+    expect(find.text('Ho visto un problema'), findsOneWidget);
     expect(find.text(VenialCopy.welcomeStep1Title), findsNothing);
 
     final context = tester.element(find.text(VenialCopy.navProfile).first);
@@ -34,7 +34,7 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
 
     expect(prefs.municipalityId, 'comune:Milano');
-    expect(find.text('Gioca il turno'), findsOneWidget);
+    expect(find.text('Ho visto un problema'), findsOneWidget);
   });
 
   testWidgets('profile can reopen municipality selection after onboarding', (

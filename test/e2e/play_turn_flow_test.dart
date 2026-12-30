@@ -26,8 +26,9 @@ void main() {
     await pumpRoutingFrame(tester);
     await tester.pump(const Duration(seconds: 2));
 
-    expect(find.text('Gioca il turno'), findsOneWidget);
-    await tester.tap(find.text('Gioca il turno'));
+    expect(find.text('Ho visto un problema'), findsOneWidget);
+    expect(find.text('Gioca il turno'), findsNothing);
+    await tester.tap(find.text(VenialCopy.navPlay).first);
     await pumpRoutingFrame(tester);
     await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();

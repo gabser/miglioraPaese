@@ -1,4 +1,5 @@
 import 'package:fanta_comune/features/civic_loop/presentation/watch_panel.dart';
+import 'package:fanta_comune/features/civic_loop/data/watch_store.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -44,6 +45,10 @@ class HomePage extends StatelessWidget {
             ? WatchPanel(prefs: prefs, problems: data.problems)
             : null;
 
+        final guided =
+            panel != null &&
+            data != null &&
+            data.problems.any((p) => demoReports.containsKey(p.id));
         return SingleChildScrollView(
           child: FcPageShell(
             child: Column(
@@ -53,28 +58,33 @@ class HomePage extends StatelessWidget {
                   name: MunicipalityCatalog.displayNameFromId(municipalityId),
                 ),
                 const SizedBox(height: AppTokens.s8),
-                if (watchFirst && panel != null) panel,
-                Text(
-                  'Gioco delle previsioni',
-                  style: Theme.of(context).textTheme.labelLarge,
-                ),
-                const SizedBox(height: AppTokens.s12),
-                if (data != null &&
-                    data.problems.isNotEmpty &&
-                    data.activationState == MunicipalityActivationState.active)
-                  GameBanner(
-                    title: 'Fanta Comune',
-                    subtitle: 'Fai una previsione sui problemi del Comune. Confronta gli esiti e i tuoi punti in classifica.',
-                    stickerLabel: _turnLabel(data.turn),
-                    shimmer: data.predictions.isNotEmpty,
-                    cta: FilledButton.icon(
-                      onPressed: () => context.go('/play'),
-                      icon: const Icon(AppIcons.play),
-                      label: const Text('Gioca il turno'),
-                    ),
+                if (guided)
+                  panel
+                else ...[
+                  if (watchFirst && panel != null) panel,
+                  Text(
+                    'Gioco delle previsioni',
+                    style: Theme.of(context).textTheme.labelLarge,
                   ),
-                const SizedBox(height: AppTokens.s20),
-                if (!watchFirst && panel != null) panel,
+                  const SizedBox(height: AppTokens.s12),
+                  if (data != null &&
+                      data.problems.isNotEmpty &&
+                      data.activationState ==
+                          MunicipalityActivationState.active)
+                    GameBanner(
+                      title: 'Fanta Comune',
+                      subtitle: 'Fai una previsione sui problemi del Comune. Confronta gli esiti e i tuoi punti in classifica.',
+                      stickerLabel: _turnLabel(data.turn),
+                      shimmer: data.predictions.isNotEmpty,
+                      cta: FilledButton.icon(
+                        onPressed: () => context.go('/play'),
+                        icon: const Icon(AppIcons.play),
+                        label: const Text('Gioca il turno'),
+                      ),
+                    ),
+                  const SizedBox(height: AppTokens.s20),
+                  if (!watchFirst && panel != null) panel,
+                ],
                 if (snapshot.connectionState == ConnectionState.waiting &&
                     data == null)
                   const _HomeLoading()

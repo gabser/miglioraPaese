@@ -7,7 +7,9 @@ import 'package:fanta_comune/core/widgets/fc_widgets.dart';
 import 'package:fanta_comune/features/civic_loop/data/watch_store.dart';
 import 'package:fanta_comune/features/game/domain/problem.dart';
 
+import '../domain/pulse.dart';
 import 'pulse_page.dart';
+import 'field_guide.dart';
 
 class WatchPanel extends StatefulWidget {
   const WatchPanel({super.key, required this.prefs, required this.problems});
@@ -19,6 +21,18 @@ class WatchPanel extends StatefulWidget {
 }
 
 class _PanelState extends State<WatchPanel> {
+  static final String _pulsePreview = () {
+    final facts = archive.expand((s) => s.facts);
+    String open(int month) {
+      final snapshot = Month(facts, DateTime.utc(2026, month));
+      return snapshot.total == 0
+          ? 'n/d'
+          : '${snapshot.opened} su ${snapshot.total}';
+    }
+
+    return 'Problemi aperti · Demo 2026\nFebbraio ${open(2)} · Marzo ${open(3)}';
+  }();
+
   final anchors = <String, GlobalKey<_CaseTileState>>{};
   Object? scope;
 
@@ -75,6 +89,62 @@ class _PanelState extends State<WatchPanel> {
                   Semantics(
                     header: true,
                     child: Text(
+                      'Cosa vuoi fare?',
+                      style: Theme.of(context).textTheme.headlineSmall,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  const Text('Esempi inventati · Nessun invio al Comune'),
+                  const SizedBox(height: 12),
+                  FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(48, 52),
+                      visualDensity: VisualDensity.standard,
+                      backgroundColor: const Color(0xff193c95),
+                      foregroundColor: Colors.white,
+                    ),
+                    icon: const Icon(Icons.visibility_outlined),
+                    label: const Text('Ho visto un problema'),
+                    onPressed: () => Navigator.of(context).push<void>(
+                      MaterialPageRoute(builder: (_) => const FieldGuide()),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  const Text('Prova guidata in tre passi, senza punti.'),
+                  const SizedBox(height: 16),
+                  OutlinedButton.icon(
+                    style: pulseAction(context),
+                    icon: const Icon(Icons.insights),
+                    label: const Text('Il polso del paese'),
+                    onPressed: () async {
+                      final id = await Navigator.of(context).push<String>(
+                        MaterialPageRoute(
+                          builder: (_) => PulsePage(
+                            cases
+                                .where((p) => states.containsKey(p.id))
+                                .toList(),
+                            storage: prefs.localData,
+                          ),
+                        ),
+                      );
+                      if (!mounted || id == null) return;
+                      if (scope != generation) return;
+                      final key = anchors[id];
+                      key?.currentState?.controller.expand();
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        final anchor = key?.currentContext;
+                        if (anchor != null && anchor.mounted) {
+                          Scrollable.ensureVisible(anchor, alignment: 0.12);
+                        }
+                      });
+                    },
+                  ),
+                  const SizedBox(height: 8),
+                  Text(_pulsePreview),
+                  const Divider(height: 30),
+                  Semantics(
+                    header: true,
+                    child: Text(
                       'Sentinella di zona',
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
@@ -104,33 +174,6 @@ class _PanelState extends State<WatchPanel> {
                         store: stores[p.id]!,
                         state: states[p.id]!,
                       ),
-                  OutlinedButton.icon(
-                    style: pulseAction(context),
-                    icon: const Icon(Icons.insights),
-                    label: const Text('Il polso del paese'),
-                    onPressed: () async {
-                      final id = await Navigator.of(context).push<String>(
-                        MaterialPageRoute(
-                          builder: (_) => PulsePage(
-                            cases
-                                .where((p) => states.containsKey(p.id))
-                                .toList(),
-                            storage: prefs.localData,
-                          ),
-                        ),
-                      );
-                      if (!mounted || id == null) return;
-                      if (scope != generation) return;
-                      final key = anchors[id];
-                      key?.currentState?.controller.expand();
-                      WidgetsBinding.instance.addPostFrameCallback((_) {
-                        final anchor = key?.currentContext;
-                        if (anchor != null && anchor.mounted) {
-                          Scrollable.ensureVisible(anchor, alignment: 0.12);
-                        }
-                      });
-                    },
-                  ),
                 ],
               ),
             ),
