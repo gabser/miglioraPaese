@@ -1,0 +1,20 @@
+{
+  "075089": {
+    "csv_sha256": "da7fa2613b4e4bb087407d4bfcf0506bad1615774bb1829cdf09091913f240b6",
+    "denominator": null,
+    "extracted_at": "2026-12-30T10:54:10+00:00",
+    "indicator": "residents",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "missing": false,
+    "numerator": null,
+    "period": "2026-01-01",
+    "quality": "total_checked",
+    "source": "ISTAT POSAS",
+    "stale": false,
+    "stale_from": "2027-04-01",
+    "unit": "persons",
+    "url": "https://demo.istat.it/data/posas/POSAS_2026_it_075_Lecce.zip",
+    "value": 5029
+  },
+  "schema": 1
+}
