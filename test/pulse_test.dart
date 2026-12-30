@@ -82,7 +82,43 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Zona Mercato').last);
     await tester.pumpAndSettle();
-    expect(find.textContaining('Aperti a fine mese  n/d'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(RegExp('Aperti a fine mese. Gennaio n/d')),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Copertura, campione vuoto e avviso persistente', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: PulsePage([])));
+    expect(find.text('3 su 6'), findsWidgets);
+    expect(find.text('1 su 3'), findsWidgets);
+    expect(find.text('Senza conferma · esito incerto'), findsOneWidget);
+    await tester.tap(find.text('Tutte').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Centro').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tutte').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Luci').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Nessuna serie disponibile · n/d'), findsOneWidget);
+    expect(find.text('Problemi aperti'), findsNothing);
+    await tester.ensureVisible(find.text('Previsione facoltativa'));
+    expect(find.text('DEMO · Dati sintetici').hitTestable(), findsOneWidget);
+  });
+  testWidgets('320 px e testo al 200%', (tester) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: MediaQuery(
+          data: MediaQueryData(textScaler: TextScaler.linear(2)),
+          child: PulsePage([]),
+        ),
+      ),
+    );
     expect(tester.takeException(), isNull);
   });
 }
