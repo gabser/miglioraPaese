@@ -28,18 +28,105 @@ const assert = require('node:assert/strict');
           .first()
           .focus();
         await p.keyboard.press('Enter');
-        await p.waitForTimeout(550);
+        await p.waitForTimeout(400);
       };
       const check = async (label) => {
         await p.waitForFunction(
           (t) => document.body.innerText.includes(t),
           label,
         );
-        await p.waitForTimeout(450);
+        await p.waitForTimeout(300);
         const body = await p.locator('body').innerText();
         console.log(size, p.url(), body.slice(0, 82));
         assert.ok(body.includes(label), label);
       };
+      const guide = '#/home/guide';
+      const address = (id, step) =>
+        step ? guide + '?case=' + id + '&step=' + step : guide;
+      const labels = [
+        'Quale problema',
+        'Passo 1 di 3',
+        'Passo 2 di 3',
+        'Passo 3 di 3',
+        'Fine esercitazione',
+      ];
+      const at = async (id, step) => {
+        await check(labels[step]);
+        assert.equal(new URL(p.url()).hash, address(id, step));
+      };
+      const reload = async () => {
+        await p.reload();
+        await access();
+      };
+      const choices = [
+        ['Non posso verificare', 'in attesa di verifica'],
+        ['Il problema resta', 'Chiederesti di riaprire'],
+        ['Soluzione verificata', 'Chiuderesti il caso'],
+      ];
+      const decide = async (id, [name, result]) => {
+        await click(name);
+        await at(id, 4);
+        await check(result);
+      };
+      const direct = async (suffix) => {
+        await p.goto('about:blank');
+        await p.goto('http://127.0.0.1:7375/' + guide + suffix);
+        await access();
+      };
+      await p.goto('http://127.0.0.1:7375/');
+      await access();
+      await click('Vai a Inizio');
+      await click('Ho visto un problema');
+      await at('lamp', 0);
+      await reload();
+      await at('lamp', 0);
+      for (const [idx, action] of [
+        'Lampione spento',
+        'Controlla i casi',
+        'Simula la risposta',
+      ].entries()) {
+        await click(action);
+        await at('lamp', idx + 1);
+        await reload();
+        await at('lamp', idx + 1);
+      }
+      await decide('lamp', choices[0]);
+      for (const choice of [choices[1], choices[2], choices[0]]) {
+        await reload();
+        await at('lamp', 3);
+        await decide('lamp', choice);
+      }
+      await click('Esci');
+      await check('Ho visto un problema');
+      await p.goBack();
+      await at('lamp', 3);
+      await p.goForward();
+      await check('Ho visto un problema');
+      for (const choice of choices) {
+        await direct('?case=bus&step=4');
+        await at('bus', 3);
+        await decide('bus', choice);
+        await p.goBack();
+        await at('bus', 3);
+        await p.goForward();
+        await at('bus', 4);
+        await check(choice[1]);
+        await p.goBack();
+        await at('bus', 3);
+        await decide('bus', choices[(choices.indexOf(choice) + 1) % 3]);
+      }
+      for (const [suffix, step] of [
+        ['', 0],
+        ['?case=missing&step=4', 0],
+        ['?step=2', 0],
+        ['?case=bus', 1],
+        ['?case=bus&step=no', 1],
+        ['?case=bus&step=2', 2],
+        ['?case=bus&step=3', 3],
+      ]) {
+        await direct(suffix);
+        await at('bus', step);
+      }
       await p.goto('http://127.0.0.1:7375/');
       await access();
       await click('Vai a Inizio');

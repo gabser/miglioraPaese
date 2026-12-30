@@ -3,6 +3,42 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('An outcome requires a valid history choice, never a URL choice', () {
+    final uri = Uri.parse('/home/guide?case=bus&step=4');
+    for (final invalid in [null, -1, 3, '1', true]) {
+      expect(
+        FieldGuide.redirect(uri, {'choice': invalid}),
+        '/home/guide?case=bus&step=3',
+      );
+    }
+    for (final valid in [0, 1, 2]) {
+      expect(FieldGuide.redirect(uri, {'choice': valid}), isNull);
+    }
+    expect(
+      FieldGuide.redirect(Uri.parse('$uri&choice=1'), null),
+      '/home/guide?case=bus&step=3',
+    );
+  });
+  test('Incomplete or ambiguous links normalize once', () {
+    for (final entry in {
+      '?case=lamp&case=bus&step=1': '',
+      '?case=ghost': '',
+      '?step=4': '',
+      '?case=lamp': '?case=lamp&step=1',
+      '?case=lamp&step=2&step=4': '?case=lamp&step=1',
+      '?case=lamp&step=-1': '?case=lamp&step=1',
+      '?case=lamp&step=99': '?case=lamp&step=1',
+      '?case=lamp&step=2&choice=0': '?case=lamp&step=2',
+    }.entries) {
+      final redirect = FieldGuide.redirect(
+        Uri.parse('/home/guide${entry.key}'),
+        null,
+      );
+      expect(redirect, '/home/guide${entry.value}');
+      expect(FieldGuide.redirect(Uri.parse(redirect!), null), isNull);
+    }
+  });
+
   for (final scene in [
     'Lampione spento',
     'Buca in strada',

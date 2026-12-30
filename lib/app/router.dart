@@ -179,6 +179,8 @@ GoRouter buildRouter(AppPrefs appPrefs, AppConfig config) {
                   if (kIsWeb && config.gameDataSource == GameDataSource.mock)
                     GoRoute(
                       path: 'guide',
+                      redirect: (_, state) =>
+                          FieldGuide.redirect(state.uri, state.extra),
                       builder: (_, state) =>
                           FieldGuide.routed(state.uri, state.extra),
                     ),

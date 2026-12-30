@@ -79,10 +79,35 @@ class FieldGuide extends StatefulWidget {
       depth = extra is Map && extra['depth'] is int
           ? (extra['depth'] as int).clamp(0, 5)
           : 0,
-      outcome = extra is Map && extra['choice'] is int
-          ? extra['choice'] as int
-          : null,
-      super(key: ValueKey(uri));
+      outcome = _choice(extra),
+      super(key: ValueKey((uri, _choice(extra))));
+
+  static int? _choice(Object? extra) {
+    final value = extra is Map ? extra['choice'] : null;
+    return value is int && value >= 0 && value < _GuideState.outcomes.length
+        ? value
+        : null;
+  }
+
+  // A refresh can lose the history payload. Redirect before building so
+  // choosing again always navigates from step 3 to a different location.
+  static String? redirect(Uri uri, Object? extra) {
+    final query = uri.queryParametersAll;
+    final ids = query['case'];
+    final id = ids?.length == 1 ? ids!.single : null;
+    var canonical = path;
+    if (_scenes.any((s) => s.key == id)) {
+      final steps = query['step'];
+      final raw = steps?.length == 1 ? steps!.single : null;
+      var index = const ['1', '2', '3', '4'].contains(raw)
+          ? int.parse(raw!)
+          : 1;
+      if (index == 4 && _choice(extra) == null) index = 3;
+      canonical = '$path?case=$id&step=$index';
+    }
+    return uri.toString() == canonical ? null : canonical;
+  }
+
   final Uri? route;
   final int depth;
   final int? outcome;
@@ -133,15 +158,8 @@ class _GuideState extends State<FieldGuide> {
     if (query == null) return;
     scene = _scenes.where((s) => s.key == query['case']).firstOrNull;
     if (scene == null) return;
-    step = (int.tryParse(query['step'] ?? '') ?? 1).clamp(1, 4);
-    if (step == 4) {
-      final choice = widget.outcome;
-      if (choice == null || choice < 0 || choice >= outcomes.length) {
-        step = 3;
-      } else {
-        result = outcomes[choice];
-      }
-    }
+    step = int.parse(query['step']!);
+    if (step == 4) result = outcomes[widget.outcome!];
   }
 
   String location(int index, _Scene? current) => index == 0
