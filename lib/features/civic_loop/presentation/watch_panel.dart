@@ -90,10 +90,70 @@ class _PanelState extends State<WatchPanel> {
         }
         final followed = states.values.where((s) => s.following).length;
         final unread = states.values.where((s) => s.unread).length;
+        final theme = Theme.of(context);
+        final hint = theme.textTheme.bodyMedium?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+          height: 1.45,
+        );
+        final wide = MediaQuery.sizeOf(context).width >= 600;
+        Widget actionGroup(Widget button, String caption) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            button,
+            const SizedBox(height: 8),
+            Text(caption, style: hint),
+          ],
+        );
+        final guide = actionGroup(
+          FilledButton.icon(
+            style: FilledButton.styleFrom(
+              minimumSize: const Size(48, 52),
+              visualDensity: VisualDensity.standard,
+              backgroundColor: const Color(0xff193c95),
+              foregroundColor: Colors.white,
+            ),
+            icon: const Icon(Icons.visibility_outlined),
+            label: const Text('Ho visto un problema'),
+            onPressed: () => FieldGuide.open(context),
+          ),
+          'Prova guidata in tre passi, senza punti.',
+        );
+        final pulse = actionGroup(
+          OutlinedButton.icon(
+            style: pulseAction(
+              context,
+            ).copyWith(minimumSize: const WidgetStatePropertyAll(Size(48, 52))),
+            icon: const Icon(Icons.insights),
+            label: const Text('Il polso del paese'),
+            onPressed: () async {
+              final id = await Navigator.of(context).push<String>(
+                MaterialPageRoute(
+                  builder: (_) => PulsePage(
+                    cases.where((p) => states.containsKey(p.id)).toList(),
+                    storage: prefs.localData,
+                    municipalityId: prefs.municipalityId,
+                  ),
+                ),
+              );
+              if (!mounted || id == null) return;
+              if (scope != generation) return;
+              missions.expand();
+              final key = anchors[id];
+              key?.currentState?.controller.expand();
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                final anchor = key?.currentContext;
+                if (anchor != null && anchor.mounted) {
+                  Scrollable.ensureVisible(anchor, alignment: 0.12);
+                }
+              });
+            },
+          ),
+          _pulsePreview,
+        );
         return Padding(
           padding: const EdgeInsets.only(bottom: AppTokens.s16),
           child: FcPanel(
-            padding: const EdgeInsets.all(AppTokens.s16),
+            padding: EdgeInsets.all(wide ? 28 : 16),
             child: Material(
               type: MaterialType.transparency,
               child: Column(
@@ -103,64 +163,56 @@ class _PanelState extends State<WatchPanel> {
                     header: true,
                     child: Text(
                       'Cosa vuoi fare?',
-                      style: Theme.of(context).textTheme.headlineSmall,
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 8),
-                  const Text('Esempi inventati · Nessun invio al Comune'),
-                  const SizedBox(height: 12),
-                  FilledButton.icon(
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size(48, 52),
-                      visualDensity: VisualDensity.standard,
-                      backgroundColor: const Color(0xff193c95),
-                      foregroundColor: Colors.white,
-                    ),
-                    icon: const Icon(Icons.visibility_outlined),
-                    label: const Text('Ho visto un problema'),
-                    onPressed: () => FieldGuide.open(context),
+                  Text(
+                    'Esempi inventati · Nessun invio al Comune',
+                    style: hint,
                   ),
-                  const SizedBox(height: 4),
-                  const Text('Prova guidata in tre passi, senza punti.'),
-                  const SizedBox(height: 16),
-                  OutlinedButton.icon(
-                    style: pulseAction(context),
-                    icon: const Icon(Icons.insights),
-                    label: const Text('Il polso del paese'),
-                    onPressed: () async {
-                      final id = await Navigator.of(context).push<String>(
-                        MaterialPageRoute(
-                          builder: (_) => PulsePage(
-                            cases
-                                .where((p) => states.containsKey(p.id))
-                                .toList(),
-                            storage: prefs.localData,
-                            municipalityId: prefs.municipalityId,
-                          ),
-                        ),
+                  const SizedBox(height: 20),
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final scale =
+                          MediaQuery.textScalerOf(context).scale(16) / 16;
+                      if (constraints.maxWidth >= 560 * scale.clamp(1, 2)) {
+                        return Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(child: guide),
+                            const SizedBox(width: 24),
+                            Expanded(child: pulse),
+                          ],
+                        );
+                      }
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [guide, const SizedBox(height: 20), pulse],
                       );
-                      if (!mounted || id == null) return;
-                      if (scope != generation) return;
-                      missions.expand();
-                      final key = anchors[id];
-                      key?.currentState?.controller.expand();
-                      WidgetsBinding.instance.addPostFrameCallback((_) {
-                        final anchor = key?.currentContext;
-                        if (anchor != null && anchor.mounted) {
-                          Scrollable.ensureVisible(anchor, alignment: 0.12);
-                        }
-                      });
                     },
                   ),
-                  const SizedBox(height: 8),
-                  Text(_pulsePreview),
-                  const Divider(height: 30),
+                  const Divider(height: 32),
                   ExpansionTile(
                     controller: missions,
                     maintainState: true,
                     initiallyExpanded: widget.initiallyExpanded,
-                    tilePadding: EdgeInsets.zero,
-                    title: const Text('Sentinella di zona'),
+                    shape: const Border(),
+                    collapsedShape: const Border(),
+                    expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+                    tilePadding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
+                    childrenPadding: const EdgeInsets.symmetric(horizontal: 8),
+                    title: Text(
+                      'Sentinella di zona',
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                     subtitle: followed == 0
                         ? null
                         : Semantics(
@@ -170,10 +222,15 @@ class _PanelState extends State<WatchPanel> {
                             ),
                           ),
                     children: [
-                      const Text(
-                        'Demo locale · Missione di circa 2 minuti. Apri un caso e confronta le scene. Seguilo se vuoi ritrovarlo tra i seguiti. Nessun invio al Comune o punto in classifica.',
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8, bottom: 20),
+                        child: Text(
+                          'Demo locale · Missione di circa 2 minuti. Apri un caso e confronta le scene. Seguilo se vuoi ritrovarlo tra i seguiti. Nessun invio al Comune o punto in classifica.',
+                          style: hint,
+                        ),
                       ),
-                      for (final p in cases)
+                      for (final p in cases) ...[
+                        const Divider(height: 1),
                         if (!states.containsKey(p.id))
                           _Recovery(problem: p, store: stores[p.id]!)
                         else
@@ -186,6 +243,7 @@ class _PanelState extends State<WatchPanel> {
                             store: stores[p.id]!,
                             state: states[p.id]!,
                           ),
+                      ],
                     ],
                   ),
                 ],
@@ -320,14 +378,22 @@ class _CaseTileState extends State<_CaseTile> {
     };
     return ExpansionTile(
       controller: controller,
-      tilePadding: EdgeInsets.zero,
-      childrenPadding: const EdgeInsets.only(bottom: AppTokens.s16),
+      shape: const Border(),
+      collapsedShape: const Border(),
+      tilePadding: const EdgeInsets.symmetric(vertical: 12),
+      minTileHeight: 56,
+      childrenPadding: const EdgeInsets.only(top: 12, bottom: 20),
       expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
       leading: Icon(
         AppIcons.forProblemKey(p.key),
         color: theme.colorScheme.primary,
       ),
-      title: Text('${p.zoneName} · ${p.title}'),
+      title: Text(
+        '${p.zoneName} · ${p.title}',
+        style: theme.textTheme.titleMedium?.copyWith(
+          fontWeight: FontWeight.w700,
+        ),
+      ),
       subtitle: Text(
         s.unread
             ? 'Nuovo riscontro demo'
@@ -342,12 +408,17 @@ class _CaseTileState extends State<_CaseTile> {
             : s.reportAt != null
             ? 'Rivedi il confronto demo'
             : 'Apri la scheda',
+        style: theme.textTheme.bodyMedium?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+          height: 1.5,
+        ),
       ),
       children: [
         Text(
           s.reportAt == null ? 'Scena iniziale · Demo' : 'Prima · Demo',
           style: theme.textTheme.titleMedium,
         ),
+        const SizedBox(height: 8),
         Text(scene),
         const SizedBox(height: AppTokens.s8),
         Wrap(
@@ -355,6 +426,10 @@ class _CaseTileState extends State<_CaseTile> {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             FilledButton.tonalIcon(
+              style: FilledButton.styleFrom(
+                minimumSize: const Size(48, 48),
+                visualDensity: VisualDensity.standard,
+              ),
               onPressed: busy
                   ? null
                   : () => save(() => store.follow(!s.following)),
@@ -364,16 +439,19 @@ class _CaseTileState extends State<_CaseTile> {
           ],
         ),
         const SizedBox(height: AppTokens.s8),
-        const Divider(),
+        const Divider(height: 32),
         Text(
           'La situazione è cambiata rispetto alla scena iniziale?',
           style: theme.textTheme.titleMedium,
         ),
+        const SizedBox(height: 8),
         const Text(
           'Osservazione facoltativa. Immagina un secondo passaggio sul posto. Se mancano indizi, scegli «Non verificabile». La scelta sostituisce la precedente su questo dispositivo.',
         ),
+        const SizedBox(height: 16),
         Wrap(
           spacing: AppTokens.s8,
+          runSpacing: 8,
           children: [
             for (final value in Observation.values)
               Semantics(
@@ -407,7 +485,7 @@ class _CaseTileState extends State<_CaseTile> {
                 : () => save(() => store.reconfirm(s.observedAt!)),
             child: action('Riconferma adesso'),
           ),
-        const Divider(),
+        const Divider(height: 32),
         if (s.reportAt != null) ...[
           Text(
             'Dopo · Verifica simulata · ${stamp(s.reportAt!)}',

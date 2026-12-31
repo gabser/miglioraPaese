@@ -1,8 +1,29 @@
+import 'package:fanta_comune/core/theme/app_theme.dart';
 import 'package:fanta_comune/features/civic_loop/presentation/field_guide.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  testWidgets('Guide step contrast on the app scaffold meets WCAG AA', (
+    t,
+  ) async {
+    await t.pumpWidget(
+      MaterialApp(theme: AppTheme.light(), home: const FieldGuide()),
+    );
+    await t.pumpAndSettle();
+    await t.tap(find.text('Lampione spento'));
+    await t.pumpAndSettle();
+    final step = find.text('Passo 1 di 3 · Lampione spento');
+    final context = t.element(step);
+    final scaffold = Scaffold.of(context).widget;
+    final bg =
+        scaffold.backgroundColor ?? Theme.of(context).scaffoldBackgroundColor;
+    final fg = t.widget<Text>(step).style!.color!;
+    final ratio =
+        (bg.computeLuminance() + 0.05) / (fg.computeLuminance() + 0.05);
+    expect(ratio, greaterThanOrEqualTo(4.5), reason: '$fg on $bg');
+  });
+
   test('An outcome requires a valid history choice, never a URL choice', () {
     final uri = Uri.parse('/home/guide?case=bus&step=4');
     for (final invalid in [null, -1, 3, '1', true]) {

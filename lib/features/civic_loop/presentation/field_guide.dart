@@ -225,7 +225,13 @@ class _GuideState extends State<FieldGuide> {
 
   List<Widget> walk(_Scene s, TextTheme theme) => [
     if (step < 4) ...[
-      Text('Passo $step di 3 · ${s.name}', style: theme.titleMedium),
+      Text(
+        'Passo $step di 3 · ${s.name}',
+        style: theme.titleMedium?.copyWith(
+          fontWeight: FontWeight.w700,
+          color: Theme.of(context).colorScheme.onPrimaryContainer,
+        ),
+      ),
       s.picture(132),
     ],
     if (step == 1) ...[
@@ -312,13 +318,13 @@ class _GuideState extends State<FieldGuide> {
           child: SingleChildScrollView(
             key: ValueKey(step),
             primary: false,
-            padding: const EdgeInsets.all(18),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 520),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 12,
+                  spacing: 16,
                   children: [
                     Focus(
                       focusNode: titleFocus,
@@ -344,7 +350,10 @@ class _GuideState extends State<FieldGuide> {
                                 .colorScheme
                                 .onSurface,
                             visualDensity: VisualDensity.standard,
-                            padding: const EdgeInsets.all(8),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 8,
+                            ),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(14),
                             ),
@@ -352,7 +361,11 @@ class _GuideState extends State<FieldGuide> {
                           onPressed: () => advance(s),
                           child: Row(
                             children: [
-                              s.picture(72),
+                              s.picture(
+                                MediaQuery.textScalerOf(context).scale(16) > 20
+                                    ? 48
+                                    : 68,
+                              ),
                               const SizedBox(width: 12),
                               Expanded(
                                 child: Text(

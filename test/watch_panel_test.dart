@@ -145,6 +145,63 @@ void main() {
     },
   );
 
+  testWidgets('Home actions reflow and cases keep their insets', (
+    tester,
+  ) async {
+    await init();
+    final pending = MockGameRepository().listProblems('demo');
+    await tester.pump(const Duration(seconds: 2));
+    final problems = await pending;
+    for (final scale in [1.0, 2.0]) {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: MediaQuery(
+              data: MediaQueryData(
+                size: const Size(800, 600),
+                textScaler: TextScaler.linear(scale),
+              ),
+              child: SingleChildScrollView(
+                child: WatchPanel(prefs: prefs, problems: problems),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      Rect button(String name) => tester.getRect(
+        find.ancestor(
+          of: find.text(name),
+          matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+        ),
+      );
+      final guide = button('Ho visto un problema');
+      final pulse = button('Il polso del paese');
+      expect(pulse.height, greaterThanOrEqualTo(48));
+      expect(guide.height, greaterThanOrEqualTo(48));
+      if (scale == 1) {
+        expect(pulse.left - guide.right, greaterThanOrEqualTo(24));
+        expect(pulse.top, guide.top);
+      } else {
+        expect(pulse.top, greaterThan(guide.bottom));
+      }
+      final title = find.text('Sentinella di zona');
+      await tester.ensureVisible(title);
+      await tester.pumpAndSettle();
+      await tester.tap(title);
+      await tester.pumpAndSettle();
+      final intro = find.textContaining('circa 2 minuti');
+      expect(tester.getTopLeft(intro).dx, greaterThanOrEqualTo(guide.left + 8));
+      expect(
+        tester.getTopLeft(find.text('Centro · Buche in strada')).dy -
+            tester.getBottomLeft(intro).dy,
+        greaterThanOrEqualTo(20),
+      );
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
   testWidgets('Narrow screen: follow, contribute, return, read, unfollow', (
     tester,
   ) async {

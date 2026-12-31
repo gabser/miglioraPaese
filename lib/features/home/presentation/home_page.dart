@@ -56,13 +56,14 @@ class HomePage extends StatelessWidget {
             data.problems.any((p) => demoReports.containsKey(p.id));
         return SingleChildScrollView(
           child: FcPageShell(
+            maxWidth: guided ? 840 : AppTokens.maxContentWidth,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 MunicipalitySign(
                   name: MunicipalityCatalog.displayNameFromId(municipalityId),
                 ),
-                const SizedBox(height: AppTokens.s8),
+                SizedBox(height: guided ? 20 : AppTokens.s8),
                 if (guided)
                   panel
                 else if (snapshot.connectionState == ConnectionState.done) ...[
