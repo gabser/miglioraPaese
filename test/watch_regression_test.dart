@@ -175,6 +175,7 @@ void main() {
     }
 
     const recover = 'Ripristina Buche in strada · Centro';
+    await tap('Sentinella di zona');
     await tap(recover);
     await tap('Annulla');
     expect(find.text(recover), findsOneWidget);

@@ -54,7 +54,7 @@ class VenialCopy {
   static const welcomeLandingTitle = 'Fanta Comune';
   static const welcomeLandingSubtitle =
       'Scegli una carta, fai una previsione e confronta il risultato.';
-  static const welcomeEnterTitle = 'Gioca un turno';
+  static const welcomeEnterTitle = 'Vai a Inizio';
   static const welcomeEnterSubtitle = 'Prova le carte di esempio della demo.';
   static const welcomeTutorialTitle = 'Scopri le regole';
   static const welcomeTutorialSubtitle =

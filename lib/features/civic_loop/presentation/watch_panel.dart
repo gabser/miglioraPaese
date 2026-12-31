@@ -7,10 +7,18 @@ import 'package:fanta_comune/core/widgets/fc_widgets.dart';
 import 'package:fanta_comune/features/civic_loop/data/watch_store.dart';
 import 'package:fanta_comune/features/game/domain/problem.dart';
 
+import '../domain/pulse.dart';
 import 'pulse_page.dart';
+import 'field_guide.dart';
 
 class WatchPanel extends StatefulWidget {
-  const WatchPanel({super.key, required this.prefs, required this.problems});
+  const WatchPanel({
+    super.key,
+    required this.prefs,
+    required this.problems,
+    this.initiallyExpanded = false,
+  });
+  final bool initiallyExpanded;
   final AppPrefs prefs;
   final List<Problem> problems;
 
@@ -19,6 +27,25 @@ class WatchPanel extends StatefulWidget {
 }
 
 class _PanelState extends State<WatchPanel> {
+  static final String _pulsePreview = () {
+    final facts = archive.expand((s) => s.facts);
+    String open(int month) {
+      final snapshot = Month(facts, DateTime.utc(2026, month));
+      return snapshot.total == 0
+          ? 'n/d'
+          : '${snapshot.opened} su ${snapshot.total}';
+    }
+
+    return 'Problemi aperti · Demo 2026\nFebbraio ${open(2)} · Marzo ${open(3)}';
+  }();
+
+  final missions = ExpansibleController();
+  @override
+  void dispose() {
+    missions.dispose();
+    super.dispose();
+  }
+
   final anchors = <String, GlobalKey<_CaseTileState>>{};
   Object? scope;
 
@@ -75,35 +102,27 @@ class _PanelState extends State<WatchPanel> {
                   Semantics(
                     header: true,
                     child: Text(
-                      'Sentinella di zona',
-                      style: Theme.of(context).textTheme.titleLarge,
+                      'Cosa vuoi fare?',
+                      style: Theme.of(context).textTheme.headlineSmall,
                     ),
                   ),
-                  const SizedBox(height: AppTokens.s8),
-                  const Text(
-                    'Demo locale · Missione di circa 2 minuti. Apri un caso e confronta le scene. Seguilo se vuoi ritrovarlo tra i seguiti. Nessun invio al Comune o punto in classifica.',
-                  ),
-                  if (followed > 0)
-                    Semantics(
-                      liveRegion: true,
-                      child: Text(
-                        'Seguiti: $followed · Novità da leggere: $unread',
-                        style: Theme.of(context).textTheme.titleSmall,
-                      ),
+                  const SizedBox(height: 8),
+                  const Text('Esempi inventati · Nessun invio al Comune'),
+                  const SizedBox(height: 12),
+                  FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(48, 52),
+                      visualDensity: VisualDensity.standard,
+                      backgroundColor: const Color(0xff193c95),
+                      foregroundColor: Colors.white,
                     ),
-                  for (final p in cases)
-                    if (!states.containsKey(p.id))
-                      _Recovery(problem: p, store: stores[p.id]!)
-                    else
-                      _CaseTile(
-                        key: anchors.putIfAbsent(
-                          p.id,
-                          () => GlobalKey<_CaseTileState>(),
-                        ),
-                        problem: p,
-                        store: stores[p.id]!,
-                        state: states[p.id]!,
-                      ),
+                    icon: const Icon(Icons.visibility_outlined),
+                    label: const Text('Ho visto un problema'),
+                    onPressed: () => FieldGuide.open(context),
+                  ),
+                  const SizedBox(height: 4),
+                  const Text('Prova guidata in tre passi, senza punti.'),
+                  const SizedBox(height: 16),
                   OutlinedButton.icon(
                     style: pulseAction(context),
                     icon: const Icon(Icons.insights),
@@ -116,11 +135,13 @@ class _PanelState extends State<WatchPanel> {
                                 .where((p) => states.containsKey(p.id))
                                 .toList(),
                             storage: prefs.localData,
+                            municipalityId: prefs.municipalityId,
                           ),
                         ),
                       );
                       if (!mounted || id == null) return;
                       if (scope != generation) return;
+                      missions.expand();
                       final key = anchors[id];
                       key?.currentState?.controller.expand();
                       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -130,6 +151,42 @@ class _PanelState extends State<WatchPanel> {
                         }
                       });
                     },
+                  ),
+                  const SizedBox(height: 8),
+                  Text(_pulsePreview),
+                  const Divider(height: 30),
+                  ExpansionTile(
+                    controller: missions,
+                    maintainState: true,
+                    initiallyExpanded: widget.initiallyExpanded,
+                    tilePadding: EdgeInsets.zero,
+                    title: const Text('Sentinella di zona'),
+                    subtitle: followed == 0
+                        ? null
+                        : Semantics(
+                            liveRegion: true,
+                            child: Text(
+                              'Seguiti: $followed · Novità da leggere: $unread',
+                            ),
+                          ),
+                    children: [
+                      const Text(
+                        'Demo locale · Missione di circa 2 minuti. Apri un caso e confronta le scene. Seguilo se vuoi ritrovarlo tra i seguiti. Nessun invio al Comune o punto in classifica.',
+                      ),
+                      for (final p in cases)
+                        if (!states.containsKey(p.id))
+                          _Recovery(problem: p, store: stores[p.id]!)
+                        else
+                          _CaseTile(
+                            key: anchors.putIfAbsent(
+                              p.id,
+                              () => GlobalKey<_CaseTileState>(),
+                            ),
+                            problem: p,
+                            store: stores[p.id]!,
+                            state: states[p.id]!,
+                          ),
+                    ],
                   ),
                 ],
               ),

@@ -103,12 +103,10 @@ class _WarmWelcomePageState extends State<WarmWelcomePage> {
                   child: step == null
                       ? _WelcomeLanding(
                           onEnter: _skipWelcome,
-                          onWatch:
+                          civicDemo:
                               context.read<AppConfig?>()?.gameDataSource ==
-                                      GameDataSource.mock &&
-                                  !context.read<AppConfig>().fantasyModeEnabled
-                              ? () => _completeAndGo('/home?focus=sentinella')
-                              : null,
+                                  GameDataSource.mock &&
+                              !context.read<AppConfig>().fantasyModeEnabled,
                           onTutorial: _startTutorial,
                           onProfile: () => _completeAndGo('/profile'),
                         )
@@ -142,13 +140,13 @@ class _WarmWelcomePageState extends State<WarmWelcomePage> {
 class _WelcomeLanding extends StatelessWidget {
   const _WelcomeLanding({
     required this.onEnter,
-    required this.onWatch,
+    required this.civicDemo,
     required this.onTutorial,
     required this.onProfile,
   });
 
   final VoidCallback onEnter;
-  final VoidCallback? onWatch;
+  final bool civicDemo;
   final VoidCallback onTutorial;
   final VoidCallback onProfile;
 
@@ -180,7 +178,9 @@ class _WelcomeLanding extends StatelessWidget {
                   ),
                   const SizedBox(height: AppTokens.s4),
                   Text(
-                    VenialCopy.welcomeLandingSubtitle,
+                    civicDemo
+                        ? 'Prova un caso inventato o leggi i dati della demo. Nessun invio al Comune.'
+                        : VenialCopy.welcomeLandingSubtitle,
                     style: textTheme.bodyMedium?.copyWith(
                       color: scheme.onSurfaceVariant,
                     ),
@@ -200,24 +200,19 @@ class _WelcomeLanding extends StatelessWidget {
         const SizedBox(height: AppTokens.s20),
         _WelcomeAction(
           title: VenialCopy.welcomeEnterTitle,
-          subtitle: VenialCopy.welcomeEnterSubtitle,
-          icon: AppAssets.navPlay,
+          subtitle: civicDemo
+              ? 'Guida ai problemi e Polso del paese'
+              : VenialCopy.welcomeEnterSubtitle,
+          icon: civicDemo ? AppAssets.cityMap : AppAssets.navPlay,
           primary: true,
           onTap: onEnter,
         ),
         const SizedBox(height: AppTokens.s8),
-        if (onWatch != null) ...[
-          _WelcomeAction(
-            title: 'Sentinella di zona',
-            subtitle: 'Segui i casi demo e ritrova i riscontri locali, senza fare previsioni.',
-            icon: AppAssets.navProfile,
-            onTap: onWatch!,
-          ),
-          const SizedBox(height: AppTokens.s8),
-        ],
         _WelcomeAction(
           title: VenialCopy.welcomeTutorialTitle,
-          subtitle: VenialCopy.welcomeTutorialSubtitle,
+          subtitle: civicDemo
+              ? 'Come funziona il gioco delle previsioni'
+              : VenialCopy.welcomeTutorialSubtitle,
           icon: AppAssets.uiSpark,
           onTap: onTutorial,
         ),

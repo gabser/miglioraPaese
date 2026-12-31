@@ -1,4 +1,5 @@
 import 'package:fanta_comune/features/civic_loop/presentation/watch_panel.dart';
+import 'package:fanta_comune/features/civic_loop/data/watch_store.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -10,6 +11,7 @@ import 'package:fanta_comune/core/preferences/app_prefs.dart';
 import 'package:fanta_comune/core/theme/app_icons.dart';
 import 'package:fanta_comune/core/theme/app_tokens.dart';
 import 'package:fanta_comune/core/widgets/fc_widgets.dart';
+import 'package:fanta_comune/features/civic_loop/presentation/pulse_page.dart';
 import 'package:fanta_comune/core/widgets/game_banner.dart';
 import 'package:fanta_comune/features/civic_loop/domain/civic_loop_summary.dart';
 import 'package:fanta_comune/features/game/data/game_repository.dart';
@@ -41,9 +43,17 @@ class HomePage extends StatelessWidget {
                 data.activationState == MunicipalityActivationState.active &&
                 context.read<AppConfig?>()?.gameDataSource ==
                     GameDataSource.mock
-            ? WatchPanel(prefs: prefs, problems: data.problems)
+            ? WatchPanel(
+                prefs: prefs,
+                problems: data.problems,
+                initiallyExpanded: watchFirst,
+              )
             : null;
 
+        final guided =
+            panel != null &&
+            data != null &&
+            data.problems.any((p) => demoReports.containsKey(p.id));
         return SingleChildScrollView(
           child: FcPageShell(
             child: Column(
@@ -53,28 +63,33 @@ class HomePage extends StatelessWidget {
                   name: MunicipalityCatalog.displayNameFromId(municipalityId),
                 ),
                 const SizedBox(height: AppTokens.s8),
-                if (watchFirst && panel != null) panel,
-                Text(
-                  'Gioco delle previsioni',
-                  style: Theme.of(context).textTheme.labelLarge,
-                ),
-                const SizedBox(height: AppTokens.s12),
-                if (data != null &&
-                    data.problems.isNotEmpty &&
-                    data.activationState == MunicipalityActivationState.active)
-                  GameBanner(
-                    title: 'Fanta Comune',
-                    subtitle: 'Fai una previsione sui problemi del Comune. Confronta gli esiti e i tuoi punti in classifica.',
-                    stickerLabel: _turnLabel(data.turn),
-                    shimmer: data.predictions.isNotEmpty,
-                    cta: FilledButton.icon(
-                      onPressed: () => context.go('/play'),
-                      icon: const Icon(AppIcons.play),
-                      label: const Text('Gioca il turno'),
-                    ),
+                if (guided)
+                  panel
+                else if (snapshot.connectionState == ConnectionState.done) ...[
+                  if (watchFirst && panel != null) panel,
+                  Text(
+                    'Gioco delle previsioni',
+                    style: Theme.of(context).textTheme.labelLarge,
                   ),
-                const SizedBox(height: AppTokens.s20),
-                if (!watchFirst && panel != null) panel,
+                  const SizedBox(height: AppTokens.s12),
+                  if (data != null &&
+                      data.problems.isNotEmpty &&
+                      data.activationState ==
+                          MunicipalityActivationState.active)
+                    GameBanner(
+                      title: 'Fanta Comune',
+                      subtitle: 'Fai una previsione sui problemi del Comune. Confronta gli esiti e i tuoi punti in classifica.',
+                      stickerLabel: _turnLabel(data.turn),
+                      shimmer: data.predictions.isNotEmpty,
+                      cta: FilledButton.icon(
+                        onPressed: () => context.go('/play'),
+                        icon: const Icon(AppIcons.play),
+                        label: const Text('Gioca il turno'),
+                      ),
+                    ),
+                  const SizedBox(height: AppTokens.s20),
+                  if (!watchFirst && panel != null) panel,
+                ],
                 if (snapshot.connectionState == ConnectionState.waiting &&
                     data == null)
                   const _HomeLoading()
@@ -88,7 +103,13 @@ class HomePage extends StatelessWidget {
                       ),
                     ),
                   )
-                else if (data != null)
+                else if (guided)
+                  ExpansionTile(
+                    title: const Text('Riepilogo del gioco'),
+                    children: [_HomeDashboard(data: data)],
+                  )
+                else if (data != null &&
+                    snapshot.connectionState == ConnectionState.done)
                   _HomeDashboard(data: data),
               ],
             ),
@@ -238,6 +259,27 @@ class _MunicipalityActivationDashboard extends StatelessWidget {
           icon: const Icon(AppIcons.board),
           label: const Text('Tabellone'),
         ),
+        if (context.read<AppConfig?>()?.gameDataSource == GameDataSource.mock &&
+            MunicipalityCatalog.apiIdFor(
+                  context.read<AppPrefs>().municipalityId ?? '',
+                ) ==
+                'tuglie')
+          TextButton(
+            style: pulseAction(context),
+            onPressed: () {
+              final prefs = context.read<AppPrefs>();
+              Navigator.of(context).push<String>(
+                MaterialPageRoute(
+                  builder: (_) => PulsePage(
+                    const [],
+                    storage: prefs.localData,
+                    municipalityId: prefs.municipalityId,
+                  ),
+                ),
+              );
+            },
+            child: const Text('Il polso del paese · DEMO'),
+          ),
       ],
     );
 

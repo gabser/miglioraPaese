@@ -116,6 +116,7 @@ void main() {
       }
 
       await open();
+      await tap('Sentinella di zona');
       expect(find.textContaining('circa 2 minuti'), findsOneWidget);
       await tap('Centro · Buche in strada');
       expect(find.textContaining('Osservazione facoltativa'), findsOneWidget);
@@ -127,6 +128,7 @@ void main() {
       expect(find.textContaining('Dopo ·'), findsNothing);
       await tester.pumpWidget(const SizedBox());
       await open();
+      await tap('Sentinella di zona');
       expect(
         find.text('Osservazione locale · Situazione cambiata'),
         findsOneWidget,
@@ -181,6 +183,7 @@ void main() {
     }
 
     await open();
+    await tap('Sentinella di zona');
     await tap('Centro · Buche in strada');
     expect(find.textContaining('senza transenne'), findsOneWidget);
     expect(find.textContaining('Dopo ·'), findsNothing);
@@ -192,6 +195,7 @@ void main() {
     await tap('Simula un riscontro');
     await tester.pumpWidget(const SizedBox());
     await open();
+    await tap('Sentinella di zona');
     expect(find.text('Nuovo riscontro demo'), findsOneWidget);
     await tap('Centro · Buche in strada');
     expect(find.text(demoReports['problem-1']!), findsOneWidget);
