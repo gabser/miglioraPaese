@@ -135,6 +135,7 @@ class _PanelState extends State<WatchPanel> {
                                 .where((p) => states.containsKey(p.id))
                                 .toList(),
                             storage: prefs.localData,
+                            municipalityId: prefs.municipalityId,
                           ),
                         ),
                       );

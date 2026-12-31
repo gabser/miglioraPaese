@@ -11,6 +11,7 @@ import 'package:fanta_comune/core/preferences/app_prefs.dart';
 import 'package:fanta_comune/core/theme/app_icons.dart';
 import 'package:fanta_comune/core/theme/app_tokens.dart';
 import 'package:fanta_comune/core/widgets/fc_widgets.dart';
+import 'package:fanta_comune/features/civic_loop/presentation/pulse_page.dart';
 import 'package:fanta_comune/core/widgets/game_banner.dart';
 import 'package:fanta_comune/features/civic_loop/domain/civic_loop_summary.dart';
 import 'package:fanta_comune/features/game/data/game_repository.dart';
@@ -258,6 +259,27 @@ class _MunicipalityActivationDashboard extends StatelessWidget {
           icon: const Icon(AppIcons.board),
           label: const Text('Tabellone'),
         ),
+        if (context.read<AppConfig?>()?.gameDataSource == GameDataSource.mock &&
+            MunicipalityCatalog.apiIdFor(
+                  context.read<AppPrefs>().municipalityId ?? '',
+                ) ==
+                'tuglie')
+          TextButton(
+            style: pulseAction(context),
+            onPressed: () {
+              final prefs = context.read<AppPrefs>();
+              Navigator.of(context).push<String>(
+                MaterialPageRoute(
+                  builder: (_) => PulsePage(
+                    const [],
+                    storage: prefs.localData,
+                    municipalityId: prefs.municipalityId,
+                  ),
+                ),
+              );
+            },
+            child: const Text('Il polso del paese · DEMO'),
+          ),
       ],
     );
 

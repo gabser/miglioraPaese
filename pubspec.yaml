@@ -49,4 +49,5 @@ flutter:
     - assets/icons/
     - assets/illustrations/
     - assets/tokens.json
+    - assets/context/posas.json
     - assets/map/tuglie/
