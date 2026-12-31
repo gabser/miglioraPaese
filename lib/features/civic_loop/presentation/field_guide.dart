@@ -229,7 +229,7 @@ class _GuideState extends State<FieldGuide> {
         'Passo $step di 3 · ${s.name}',
         style: theme.titleMedium?.copyWith(
           fontWeight: FontWeight.w700,
-          color: Theme.of(context).colorScheme.primary,
+          color: Theme.of(context).colorScheme.onPrimaryContainer,
         ),
       ),
       s.picture(132),
