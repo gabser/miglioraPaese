@@ -251,6 +251,9 @@ class _MunicipalityActivationDashboard extends StatelessWidget {
     final demo =
         context.read<AppConfig?>()?.nextProblemsDataSource !=
         NextProblemsDataSource.api;
+    final secondaryStyle = OutlinedButton.styleFrom(
+      foregroundColor: AppTokens.blueForeground,
+    );
     final actions = Wrap(
       spacing: AppTokens.s12,
       runSpacing: AppTokens.s8,
@@ -260,6 +263,7 @@ class _MunicipalityActivationDashboard extends StatelessWidget {
           child: const Text(VenialCopy.activationPrimaryCta),
         ),
         OutlinedButton(
+          style: secondaryStyle,
           onPressed: () => context.push('/next-problems'),
           child: const Text(VenialCopy.activationSecondaryCta),
         ),
@@ -269,11 +273,13 @@ class _MunicipalityActivationDashboard extends StatelessWidget {
                 ) ==
                 'tuglie')
           OutlinedButton.icon(
+            style: secondaryStyle,
             onPressed: () => context.go('/map?municipality=tuglie'),
             icon: const Icon(Icons.map_outlined),
             label: const Text('Mappa / Elenco di Tuglie'),
           ),
         OutlinedButton.icon(
+          style: secondaryStyle,
           onPressed: () => context.push('/board'),
           icon: const Icon(AppIcons.board),
           label: const Text('Tabellone'),

@@ -1,3 +1,4 @@
+import 'package:fanta_comune/core/config/app_config.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -25,6 +26,19 @@ void main() {
     expect(find.textContaining('tema reale'), findsNothing);
     expect(find.textContaining('viene ricevuta'), findsNothing);
   });
+  for (final name in [
+    'Vedi temi proposti',
+    'Mappa / Elenco di Tuglie',
+    'Tabellone',
+  ]) {
+    testWidgets('Tuglie secondary action meets AA: $name', (t) async {
+      await _pumpHome(t, city: 'Tuglie', mapEnabled: true);
+      final label = find.text(name);
+      final fg = DefaultTextStyle.of(t.element(label)).style.color!;
+      final votes = t.widget<Text>(find.textContaining('I voti sostengono'));
+      expect(fg, votes.style!.color);
+    });
+  }
   testWidgets('F2 votes meet AA across both gradient endpoints', (t) async {
     await _pumpHome(t, city: 'Tuglie');
     final label = find.textContaining('I voti sostengono');
@@ -102,6 +116,7 @@ Future<void> _pumpHome(
   Size size = const Size(390, 844),
   double scale = 1,
   bool pending = false,
+  bool mapEnabled = false,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -126,6 +141,10 @@ Future<void> _pumpHome(
   await tester.pumpWidget(
     MultiProvider(
       providers: [
+        if (mapEnabled)
+          Provider<AppConfig>.value(
+            value: AppConfig.fromValues(tuglieMapEnabled: true),
+          ),
         ChangeNotifierProvider<AppPrefs>.value(value: prefs),
         Provider<GameRepository>.value(
           value: MockGameRepository(civicLoopStore: store),
