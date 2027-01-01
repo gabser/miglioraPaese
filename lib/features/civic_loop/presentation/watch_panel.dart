@@ -116,7 +116,7 @@ class _PanelState extends State<WatchPanel> {
             label: const Text('Ho visto un problema'),
             onPressed: () => FieldGuide.open(context),
           ),
-          'Prova guidata in tre passi, senza punti.',
+          'In tre passi, distingui una risposta da una soluzione verificata.',
         );
         final pulse = actionGroup(
           OutlinedButton.icon(
@@ -170,7 +170,7 @@ class _PanelState extends State<WatchPanel> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Esempi inventati · Nessun invio al Comune',
+                    'Demo · Esempi inventati, senza invio al Comune',
                     style: hint,
                   ),
                   const SizedBox(height: 20),
@@ -225,7 +225,7 @@ class _PanelState extends State<WatchPanel> {
                       Padding(
                         padding: const EdgeInsets.only(top: 8, bottom: 20),
                         child: Text(
-                          'Demo locale · Missione di circa 2 minuti. Apri un caso e confronta le scene. Seguilo se vuoi ritrovarlo tra i seguiti. Nessun invio al Comune o punto in classifica.',
+                          'Demo locale · Missione di circa 2 minuti. Confronta le scene di un caso inventato. Scegli «Segui» per ritrovarlo su questo dispositivo. Nessun punto in classifica.',
                           style: hint,
                         ),
                       ),

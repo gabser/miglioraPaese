@@ -63,7 +63,22 @@ class HomePage extends StatelessWidget {
                 MunicipalitySign(
                   name: MunicipalityCatalog.displayNameFromId(municipalityId),
                 ),
-                SizedBox(height: guided ? 20 : AppTokens.s8),
+                if (context.read<AppConfig?>()?.pilotMunicipalityId == null)
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      style: TextButton.styleFrom(
+                        minimumSize: const Size(48, 48),
+                        visualDensity: VisualDensity.standard,
+                        foregroundColor: AppTokens.blueForeground,
+                      ),
+                      onPressed: () =>
+                          context.push('/change-municipality?returnTo=/home'),
+                      icon: const Icon(Icons.swap_horiz),
+                      label: const Text('Cambia Comune'),
+                    ),
+                  ),
+                const SizedBox(height: AppTokens.s8),
                 if (guided)
                   panel
                 else if (snapshot.connectionState == ConnectionState.done) ...[
@@ -233,6 +248,12 @@ class _MunicipalityActivationDashboard extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
 
+    final demo =
+        context.read<AppConfig?>()?.nextProblemsDataSource !=
+        NextProblemsDataSource.api;
+    final secondaryStyle = OutlinedButton.styleFrom(
+      foregroundColor: AppTokens.blueForeground,
+    );
     final actions = Wrap(
       spacing: AppTokens.s12,
       runSpacing: AppTokens.s8,
@@ -242,6 +263,7 @@ class _MunicipalityActivationDashboard extends StatelessWidget {
           child: const Text(VenialCopy.activationPrimaryCta),
         ),
         OutlinedButton(
+          style: secondaryStyle,
           onPressed: () => context.push('/next-problems'),
           child: const Text(VenialCopy.activationSecondaryCta),
         ),
@@ -251,11 +273,13 @@ class _MunicipalityActivationDashboard extends StatelessWidget {
                 ) ==
                 'tuglie')
           OutlinedButton.icon(
+            style: secondaryStyle,
             onPressed: () => context.go('/map?municipality=tuglie'),
             icon: const Icon(Icons.map_outlined),
             label: const Text('Mappa / Elenco di Tuglie'),
           ),
         OutlinedButton.icon(
+          style: secondaryStyle,
           onPressed: () => context.push('/board'),
           icon: const Icon(AppIcons.board),
           label: const Text('Tabellone'),
@@ -316,6 +340,8 @@ class _MunicipalityActivationDashboard extends StatelessWidget {
                     data.activationState ==
                             MunicipalityActivationState.collectingSignals
                         ? '${data.civicSummary.proposedThemes} ${data.civicSummary.proposedThemes == 1 ? 'proposta locale' : 'proposte locali'}: puoi consultare la lista o aggiungere un problema.'
+                        : demo
+                        ? 'Qui non ci sono ancora carte.'
                         : VenialCopy.activationSubtitle,
                     style: textTheme.bodyMedium?.copyWith(
                       color: scheme.onSurfaceVariant,
@@ -323,10 +349,19 @@ class _MunicipalityActivationDashboard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: AppTokens.s12),
+                  if (demo) ...[
+                    Text(
+                      'Demo · Usa un esempio inventato per provare a proporre un tema nel gioco.',
+                      style: textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: AppTokens.s8),
+                  ],
                   Text(
                     VenialCopy.activationGoal,
                     style: textTheme.labelLarge?.copyWith(
-                      color: scheme.primary,
+                      color: AppTokens.blueForeground,
                       fontWeight: FontWeight.w900,
                     ),
                   ),
@@ -380,8 +415,7 @@ class _ActivationMissionsPanel extends StatelessWidget {
         children: [
           const FcSectionHeader(
             title: VenialCopy.activationMissionsTitle,
-            subtitle:
-                'Scegli un tema reale, anche piccolo: serve solo per iniziare.',
+            subtitle: 'Scegli una categoria per il tuo esempio.',
           ),
           const SizedBox(height: AppTokens.s16),
           ..._missions.map(
@@ -438,7 +472,7 @@ class _ActivationTrustPanel extends StatelessWidget {
           ),
           const SizedBox(height: AppTokens.s8),
           Text(
-            'La proposta viene ricevuta. I voti la sostengono; il passaggio al gioco delle previsioni segue le regole del servizio.',
+            'Apri «Vedi temi proposti» per consultare le proposte e i voti nel gioco.',
             style: textTheme.bodyMedium?.copyWith(
               color: scheme.onSurfaceVariant,
               height: 1.42,
