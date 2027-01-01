@@ -13,6 +13,50 @@ import 'package:fanta_comune/features/next_problems/data/mock_next_problems_repo
 import '../../../helpers/test_app.dart';
 
 void main() {
+  testWidgets('F1 demo notice and example precede proposal', (t) async {
+    await _pumpHome(t, city: 'Tuglie');
+    final notice = find.textContaining('Demo · Usa un esempio inventato');
+    expect(notice, findsOneWidget);
+    expect(
+      t.getBottomLeft(notice).dy,
+      lessThan(t.getTopLeft(find.text('Proponi il primo tema')).dy),
+    );
+    expect(find.textContaining('esempio inventato'), findsWidgets);
+    expect(find.textContaining('tema reale'), findsNothing);
+    expect(find.textContaining('viene ricevuta'), findsNothing);
+  });
+  testWidgets('F2 votes meet AA across both gradient endpoints', (t) async {
+    await _pumpHome(t, city: 'Tuglie');
+    final label = find.textContaining('I voti sostengono');
+    final fg = t.widget<Text>(label).style!.color!;
+    final surface = Theme.of(t.element(label)).colorScheme.surface;
+    final boxes = t.widgetList<DecoratedBox>(
+      find.ancestor(of: label, matching: find.byType(DecoratedBox)),
+    );
+    final gradient = boxes
+        .map((w) => w.decoration)
+        .whereType<BoxDecoration>()
+        .map((d) => d.gradient)
+        .whereType<LinearGradient>()
+        .first;
+    for (final tint in gradient.colors) {
+      final bg = Color.alphaBlend(tint, surface);
+      expect(
+        (bg.computeLuminance() + 0.05) / (fg.computeLuminance() + 0.05),
+        greaterThanOrEqualTo(4.5),
+      );
+    }
+  });
+  testWidgets('F3 municipality selector visible in active and inactive Home', (
+    t,
+  ) async {
+    for (final city in ['Bologna', 'Tuglie']) {
+      await _pumpHome(t, city: city);
+      expect(find.text('Cambia Comune'), findsOneWidget);
+      await t.pumpWidget(const SizedBox());
+    }
+  });
+
   for (final city in ['Pincara', 'Bologna']) {
     for (final size in [
       const Size(320, 640),

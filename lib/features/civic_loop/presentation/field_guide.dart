@@ -258,7 +258,7 @@ class _GuideState extends State<FieldGuide> {
         'Questa è un’esercitazione. Nessun invio al Comune. Nessun punto assegnato.',
       ),
       const Text(
-        'Per un invio reale servirebbero un ufficio incaricato e un canale per ricevere risposte. Per ora consulta i canali ufficiali del tuo Comune.',
+        'Questo esempio non viene salvato. In «Sentinella di zona» puoi seguire altri casi inventati e ritrovarli su questo dispositivo.',
       ),
       OutlinedButton(
         style: OutlinedButton.styleFrom(

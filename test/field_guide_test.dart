@@ -120,6 +120,9 @@ void main() {
       ]) {
         await tap(outcome);
         expect(find.textContaining('Nessun invio al Comune'), findsOneWidget);
+        expect(find.textContaining('non viene salvato'), findsOneWidget);
+        expect(find.textContaining('Sentinella di zona'), findsOneWidget);
+        expect(find.textContaining('altri casi inventati'), findsOneWidget);
         await t.binding.handlePopRoute();
         await t.pumpAndSettle();
       }
